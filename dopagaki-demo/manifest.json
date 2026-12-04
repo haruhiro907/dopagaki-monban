@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "description": "YouTubeを開く前に英単語クイズ。正解すると広告をスキップして見られる。",
   "permissions": ["storage"],
+  "options_page": "options.html",
   "content_scripts": [
     {
       "matches": ["https://www.youtube.com/*"],
