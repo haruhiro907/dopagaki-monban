@@ -2,6 +2,17 @@
 
 このプロジェクトの開発の進め方をまとめたものです。気になるところがあればチャットで相談して直します。
 
+## 技術スタック
+
+- Chrome拡張：Manifest V3
+- 言語：JavaScript（素のJS、ビルドなし、フレームワークなし）、HTML / CSS
+- 保存：chrome.storage.local
+- 単語データ：CSV（`data/words.csv`）
+- 管理：Git / GitHub
+- （条件つき）Webアプリ版を作る場合：Cloudflare Pages に静的ページ、保存は localStorage。サーバーが必要になったら Cloudflare Workers + D1
+
+新しいライブラリやツールを入れたいときは、先にチャットで相談する（残り期間が短いので、学習コストのあるものは入れない）。
+
 ## リポジトリの置き場
 
 - `dopagaki-demo/` : Chrome拡張本体（manifest.json / content.js / content.css）
