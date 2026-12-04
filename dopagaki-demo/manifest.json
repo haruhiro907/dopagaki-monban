@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "ドパガキ門番（デモ）",
+  "version": "0.1.0",
+  "description": "YouTubeを開く前に英単語クイズ。正解すると広告をスキップして見られる。",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
