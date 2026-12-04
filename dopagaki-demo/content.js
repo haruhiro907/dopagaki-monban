@@ -26,6 +26,8 @@
   // モード: "auto"（日付で自動） / "record"（記録専用） / "gate"（常に有効） / "demo"（毎回出す）
   // 普段は auto のまま。手動で変えたいときは storage の dg.mode を書き換える
   const currentMode = () => {
+    const q = new URLSearchParams(location.search).get("dgmode"); // 動作確認用: ?dgmode=demo など
+    if (q === "demo" || q === "gate" || q === "record") return q;
     if (state.mode && state.mode !== "auto") return state.mode;
     return dayKey() < GATE_START ? "record" : "gate";
   };
