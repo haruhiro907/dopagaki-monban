@@ -8,7 +8,7 @@
     ["reveal","明らかにする"],["significant","重要な"],["sustain","持続させる"],["tend","傾向がある"]
   ];
   const NEED = 3;
-  const GATE_START = "2026-12-09"; // この日（朝4時区切り）からゲート有効。それまでは記録専用
+  const GATE_START = "2026-12-14"; // この日（朝4時区切り）からゲート有効。それまでは記録専用
   const passed = new Set();
   let state = { points: 0, streak: 0, lastDate: "", review: [], usage: {}, mode: "auto" };
 
