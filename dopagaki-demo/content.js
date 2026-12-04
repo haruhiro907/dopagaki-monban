@@ -8,14 +8,44 @@
     ["reveal","明らかにする"],["significant","重要な"],["sustain","持続させる"],["tend","傾向がある"]
   ];
   const NEED = 3;
+  const GATE_START = "2026-12-09"; // この日（朝4時区切り）からゲート有効。それまでは記録専用
   const passed = new Set();
-  let state = { points: 0, streak: 0, lastDate: "", review: [] };
+  let state = { points: 0, streak: 0, lastDate: "", review: [], usage: {}, mode: "auto" };
 
   const store = {
     load: () => new Promise(r => { try { chrome.storage.local.get("dg", v => { if (v && v.dg) state = Object.assign(state, v.dg); r(); }); } catch (e) { r(); } }),
     save: () => { try { chrome.storage.local.set({ dg: state }); } catch (e) {} }
   };
   const today = () => new Date().toISOString().slice(0, 10);
+  // 1日の区切りは朝4時（夜更かし層向け）。利用時間の記録とモード判定はこの日付を使う
+  const dayKey = () => {
+    const d = new Date(Date.now() - 4 * 3600 * 1000);
+    const p = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  };
+  // モード: "auto"（日付で自動） / "record"（記録専用） / "gate"（常に有効） / "demo"（毎回出す）
+  // 普段は auto のまま。手動で変えたいときは storage の dg.mode を書き換える
+  const currentMode = () => {
+    if (state.mode && state.mode !== "auto") return state.mode;
+    return dayKey() < GATE_START ? "record" : "gate";
+  };
+  // 利用時間の記録: YouTubeのタブが表に出ていて、ウィンドウにフォーカスがある間だけ数える
+  let pendingSec = 0;
+  const flushUsage = () => {
+    if (!pendingSec) return;
+    const k = dayKey();
+    state.usage[k] = (state.usage[k] || 0) + pendingSec;
+    pendingSec = 0;
+    store.save();
+  };
+  setInterval(() => {
+    if (document.visibilityState === "visible" && document.hasFocus()) {
+      pendingSec += 5;
+      if (pendingSec >= 30) flushUsage();
+    }
+  }, 5000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") flushUsage(); });
+  window.addEventListener("pagehide", flushUsage);
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   function nextQuestion() {
@@ -99,9 +129,11 @@
   }
 
   function check() {
+    const mode = currentMode();
+    if (mode === "record") return; // 記録専用モードではゲートを出さない（記録は裏で続く）
     if (location.pathname !== "/watch") return;
     const id = new URLSearchParams(location.search).get("v");
-    if (id && !passed.has(id)) showGate(id);
+    if (id && (mode === "demo" || !passed.has(id))) showGate(id);
   }
 
   store.load().then(() => {
