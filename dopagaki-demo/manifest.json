@@ -3,13 +3,26 @@
   "name": "ドパガキ門番（デモ）",
   "version": "0.1.0",
   "description": "YouTubeを開く前に英単語クイズ。正解すると広告をスキップして見られる。",
-  "permissions": ["storage"],
+  "permissions": [
+    "storage"
+  ],
   "options_page": "options.html",
   "content_scripts": [
     {
-      "matches": ["https://www.youtube.com/*"],
-      "js": ["content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "src/storage.js",
+        "src/words.js",
+        "src/record.js",
+        "src/learning.js",
+        "src/gate.js",
+        "src/main.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_idle"
     }
   ]
