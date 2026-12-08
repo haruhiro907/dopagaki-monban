@@ -16,7 +16,7 @@
 ## リポジトリの置き場
 
 - `dopagaki-demo/` : Chrome拡張本体（manifest.json / content.js / content.css）
-- `data/words.csv` : 英単語の元データ（単語、意味、品詞、例文、レベル）。単語の追加・修正はここが正
+- `data/words.csv` : 英単語の元データ（単語、意味、品詞、例文、レベル1・3・5、成り立ちの豆知識 tip）。単語の追加・修正はここが正
 - `README.md` : 作品の説明。仕様が変わったら一緒に更新する
 - 設計の検討メモは `docs/` に置く
 

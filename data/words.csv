@@ -1,101 +1,301 @@
-word,meaning_ja,pos,example_en,example_ja,level
-abandon,捨てる、見捨てる,verb,Do not abandon your dream.,夢を捨ててはいけない。,basic
-absorb,吸収する,verb,Sponges absorb water.,スポンジは水を吸収する。,intermediate
-access,利用する、アクセスする,verb,You can access the site for free.,そのサイトは無料で利用できる。,basic
-accurate,正確な,adjective,The report is accurate.,その報告書は正確だ。,intermediate
-achieve,達成する,verb,She achieved her goal.,彼女は目標を達成した。,basic
-acquire,身につける、得る,verb,He acquired a new skill.,彼は新しい技術を身につけた。,intermediate
-adapt,適応する,verb,We must adapt to change.,私たちは変化に適応しなければならない。,intermediate
-adequate,十分な,adjective,We have adequate time.,私たちには十分な時間がある。,intermediate
-admire,尊敬する、感心する,verb,I admire her courage.,私は彼女の勇気を尊敬している。,basic
-admit,認める,verb,He admitted his mistake.,彼は自分のミスを認めた。,basic
-adopt,採用する、取り入れる,verb,We adopted a new plan.,私たちは新しい計画を採用した。,intermediate
-advance,進歩する、前進する,verb,Technology advances every year.,技術は毎年進歩する。,basic
-advantage,利点,noun,This plan has many advantages.,この計画には多くの利点がある。,basic
-adventure,冒険,noun,It was a great adventure.,それはすばらしい冒険だった。,basic
-advice,助言、アドバイス,noun,Thank you for your advice.,助言をありがとう。,basic
-affect,影響を与える,verb,Weather affects our mood.,天気は私たちの気分に影響する。,basic
-afford,余裕がある、買う余裕がある,verb,I cannot afford a new car.,新しい車を買う余裕はない。,basic
-afraid,恐れている,adjective,Are you afraid of dogs?,犬が怖いですか。,basic
-against,〜に反対して,preposition,He is against the plan.,彼はその計画に反対だ。,basic
-agreement,合意、同意,noun,We reached an agreement.,私たちは合意に達した。,intermediate
-allow,許す,verb,Please allow me to help.,手伝わせてください。,basic
-amount,量、金額,noun,What is the total amount?,合計金額はいくらですか。,basic
-ancient,古代の、古い,adjective,This is an ancient temple.,これは古代の寺だ。,basic
-announce,発表する,verb,They announced the result.,彼らは結果を発表した。,intermediate
-anxious,心配な、不安な,adjective,I am anxious about the test.,テストが不安だ。,intermediate
-apologize,謝る,verb,I apologize for the delay.,遅れて申し訳ありません。,basic
-appearance,外見、出現,noun,He changed his appearance.,彼は外見を変えた。,intermediate
-appreciate,感謝する,verb,I appreciate your help.,助けてくれて感謝します。,basic
-approach,近づく、取り組む,verb,Let us approach the problem.,その問題に取り組もう。,intermediate
-argue,議論する、主張する,verb,They argued about money.,彼らはお金について議論した。,basic
-arrange,手配する、整える,verb,I will arrange the meeting.,会議を手配します。,basic
-arrive,到着する,verb,We arrived on time.,私たちは時間通りに到着した。,basic
-article,記事、品物,noun,I read an interesting article.,興味深い記事を読んだ。,basic
-ashamed,恥ずかしい,adjective,I am ashamed of myself.,自分が恥ずかしい。,intermediate
-attract,引きつける,verb,The show attracts many people.,そのショーは多くの人を引きつける。,basic
-available,利用できる、手に入る,adjective,The book is available now.,その本は今手に入る。,basic
-avoid,避ける,verb,Avoid mistakes if you can.,できるだけミスを避けなさい。,basic
-award,賞、与える,noun,She won an award.,彼女は賞を取った。,basic
-background,背景、経歴,noun,What is your background?,あなたの経歴は何ですか。,intermediate
-balance,バランス、釣り合い,noun,Keep a balance between work and rest.,仕事と休息のバランスを保ちなさい。,basic
-barrier,障壁、壁,noun,Language is a barrier.,言語は障壁だ。,intermediate
-basic,基本的な,adjective,This is a basic rule.,これは基本的なルールだ。,basic
-behave,振る舞う,verb,Behave yourself in class.,授業中は行儀よくしなさい。,intermediate
-believe,信じる,verb,I believe in you.,君を信じている。,basic
-benefit,利益、恩恵,noun,Exercise has many benefits.,運動には多くの利点がある。,basic
-borrow,借りる,verb,May I borrow your pen?,ペンを借りてもいいですか。,basic
-bother,困らせる、気に掛ける,verb,Do not bother him now.,今は彼を困らせないで。,intermediate
-brave,勇敢な,adjective,He is a brave man.,彼は勇敢な男だ。,basic
-breathe,呼吸する,verb,Breathe slowly and relax.,ゆっくり呼吸してリラックスしなさい。,basic
-brilliant,すばらしい、輝かしい,adjective,That was a brilliant idea.,それはすばらしい考えだった。,intermediate
-budget,予算,noun,We must keep to the budget.,予算を守らなければならない。,intermediate
-burden,負担,noun,Do not be a burden to others.,他人に負担をかけてはいけない。,intermediate
-calm,落ち着いた,adjective,Stay calm and think.,落ち着いて考えなさい。,basic
-capable,有能な、〜できる,adjective,She is capable of the job.,彼女はその仕事ができる。,intermediate
-capture,つかまえる、とらえる,verb,The photo captured the moment.,その写真はその瞬間をとらえた。,intermediate
-careful,注意深い,adjective,Be careful on the road.,道路では気をつけなさい。,basic
-cause,原因、引き起こす,noun,What is the cause of the fire?,火事の原因は何ですか。,basic
-celebrate,祝う,verb,We celebrated her birthday.,私たちは彼女の誕生日を祝った。,basic
-certain,確かな、きっと〜する,adjective,I am certain of the fact.,その事実は確かだ。,basic
-challenge,挑戦、課題,noun,It is a big challenge.,それは大きな挑戦だ。,basic
-chance,機会、可能性,noun,Do not miss this chance.,この機会を逃すな。,basic
-change,変わる、変える,verb,People can change.,人は変わることができる。,basic
-charge,充電する、料金,verb,Please charge my phone.,私のスマホを充電してください。,basic
-choice,選択,noun,You have two choices.,あなたには2つの選択肢がある。,basic
-choose,選ぶ,verb,Choose one of them.,そのうち1つを選びなさい。,basic
-citizen,市民、国民,noun,He is a citizen of Japan.,彼は日本の国民だ。,intermediate
-claim,主張する、請求する,verb,He claimed the prize.,彼は賞を請求した。,intermediate
-clear,はっきりした、晴れた,adjective,The sky is clear today.,今日は空が晴れている。,basic
-climate,気候,noun,The climate here is mild.,ここの気候は穏やかだ。,intermediate
-climb,登る,verb,We climbed the mountain.,私たちは山に登った。,basic
-close,閉じる、近い,verb,Please close the door.,ドアを閉めてください。,basic
-collect,集める,verb,He collects old coins.,彼は古いコインを集めている。,basic
-comfort,快適さ、慰める,noun,I love the comfort of home.,家の快適さが好きだ。,intermediate
-common,一般的な、共通の,adjective,It is a common mistake.,それはよくあるミスだ。,basic
-compare,比較する,verb,Compare the two pictures.,2枚の写真を比較しなさい。,basic
-compete,競争する,verb,We compete with other teams.,私たちは他のチームと競争する。,intermediate
-complete,完成する、完全な,verb,I completed the task.,私はその仕事を終えた。,basic
-concern,心配、関心,noun,Health is my main concern.,健康が私の主な関心事だ。,intermediate
-condition,状態、条件,noun,The road is in good condition.,道路は良い状態だ。,intermediate
-confident,自信がある,adjective,She is confident about the test.,彼女はテストに自信がある。,basic
-connect,つなげる、接続する,verb,Connect the two wires.,2本の線をつなげなさい。,basic
-consider,考える、検討する,verb,Please consider my proposal.,私の提案を検討してください。,basic
-continue,続ける,verb,Please continue your story.,話を続けてください。,basic
-control,制御する、管理する,verb,He controls the company.,彼はその会社を管理している。,basic
-convenient,便利な,adjective,This station is convenient.,この駅は便利だ。,basic
-conversation,会話,noun,We had a long conversation.,私たちは長い会話をした。,basic
-cook,料理する,verb,I cook dinner every day.,毎日夕食を作る。,basic
-correct,正しい、直す,adjective,Your answer is correct.,あなたの答えは正しい。,basic
-cost,費用、かかる,noun,What is the cost?,費用はいくらですか。,basic
-courage,勇気,noun,It takes courage to speak.,話すには勇気がいる。,basic
-create,作り出す,verb,We create new things every day.,私たちは毎日新しいものを作る。,basic
-curious,好奇心が強い,adjective,Children are curious.,子どもは好奇心が強い。,basic
-daily,毎日の,adjective,Exercise is my daily habit.,運動は毎日の習慣だ。,basic
-damage,損害、傷つける,noun,The storm caused damage.,嵐が損害をもたらした。,intermediate
-danger,危険,noun,There is danger ahead.,前方に危険がある。,basic
-decide,決める,verb,I decided to study abroad.,留学することに決めた。,basic
-decrease,減る、減らす,verb,The number decreased this year.,その数は今年減った。,intermediate
-depend,頼る、依存する,verb,It depends on the weather.,それは天気しだいだ。,basic
-describe,説明する,verb,Describe the picture in English.,その絵を英語で説明しなさい。,basic
-design,設計する、デザイン,verb,She designed a new app.,彼女は新しいアプリを設計した。,basic
+word,meaning_ja,pos,example_en,example_ja,level,tip
+elephant,ゾウ,noun,An elephant has a long nose.,ゾウは長い鼻を持っている。,1,ギリシャ語の elephas（ゾウ・象牙）から。複数形は elephants。
+kitchen,台所,noun,My mother is cooking in the kitchen.,母は台所で料理をしている。,1,cook（料理する）と同じ語源で、「料理をする場所」。kitchen と cook をセットで覚えよう。
+mountain,山,noun,We climbed a high mountain last summer.,私たちは去年の夏に高い山に登った。,1,mount（登る）の仲間。「マウンテンバイク」の mountain。
+pencil,えんぴつ,noun,I wrote my name with a pencil.,私はえんぴつで名前を書いた。,1,ラテン語の「小さなしっぽ（筆）」が語源。pen（もとは羽根ペン）とは別の語源。
+rainbow,にじ,noun,Look at the beautiful rainbow!,あの美しいにじを見て！,1,rain（雨）+ bow（弓）＝「雨の弓」。弓のような形に曲がって見えるから。
+library,図書館,noun,I borrow books from the library.,私は図書館で本を借りる。,1,ラテン語の liber（本）から「本の置き場所」。本屋は bookstore なので区別しよう。
+teacher,先生,noun,Our teacher is very kind.,私たちの先生はとても親切だ。,1,teach（教える）+ -er（〜する人）。player・singer と同じ作り。
+window,窓,noun,Please open the window.,窓を開けてください。,1,古い北欧の言葉の wind（風）+ eye（目）＝「風の目」。昔の窓は風が通る穴だった。
+vegetable,野菜,noun,A carrot is a healthy vegetable.,ニンジンは体によい野菜だ。,1,ラテン語の「育つ・元気にする」から。「育つもの」→野菜。
+birthday,誕生日,noun,My birthday is in May.,私の誕生日は5月だ。,1,birth（誕生）+ day（日）＝誕生日。
+island,島,noun,They live on a small island.,彼らは小さな島に住んでいる。,1,s は発音しない（アイランド）。中に land（陸地）が入っていると覚えよう。
+holiday,休日、休暇,noun,We went to the sea on holiday.,私たちは休みの日に海へ行った。,1,holy（神聖な）+ day（日）＝「聖なる日」がもとの意味。
+enjoy,楽しむ,verb,I enjoy playing soccer with my friends.,私は友だちとサッカーをして楽しむ。,1,en-（〜の中に）+ joy（喜び）＝「喜びの中に入る」→楽しむ。enjoy 〜ing の形でよく使う。
+dance,踊る,verb,She likes to dance to music.,彼女は音楽に合わせて踊るのが好きだ。,1,カタカナの「ダンス」と同じ。dancer は dance + -er で「おどる人」。
+draw,（絵を）描く,verb,He can draw a cat very well.,彼はネコの絵をとても上手に描ける。,1,もとは「引く」という意味。線を引く→絵をかく。draw the curtain（カーテンを引く）にも使う。
+listen,聞く、耳をすます,verb,Listen to the teacher carefully.,先生の話をよく聞きなさい。,1,t は発音しない（リスン）。hear は「聞こえる」、listen は「耳をかたむけて聞く」。
+laugh,笑う,verb,We laughed at the funny story.,私たちはおもしろい話を聞いて笑った。,1,gh を「フ」と読む（ラフ）。laugh at 〜 で「〜を笑う」。
+wash,洗う,verb,Wash your hands before lunch.,昼食の前に手を洗いなさい。,1,washing machine（洗濯機）の wash。dishwasher は「皿を洗う機械」。
+visit,訪れる,verb,I want to visit Kyoto next year.,私は来年京都を訪れたい。,1,vis- は「見る」で、もとは「見に行く」。vision（視力）・video も仲間。
+wait,待つ,verb,Please wait here for a minute.,ここで少し待ってください。,1,wait for 〜 で「〜を待つ」。waiter（ウエーター）は「そばで待つ人」から。
+sleep,眠る,verb,The baby is sleeping on the sofa.,赤ちゃんはソファで眠っている。,1,sleepy（眠い）は sleep + -y。過去形は slept。
+carry,運ぶ、持ち歩く,verb,Can you carry this bag for me?,このかばんを運んでくれますか。,1,car（車）と同じ語源で、もとは「車で運ぶ」。
+busy,忙しい,adjective,My father is busy on weekdays.,父は平日は忙しい。,1,business（ビジネス）は busy + -ness ＝「忙しいこと」→仕事。
+cold,冷たい、寒い,adjective,It is very cold in winter.,冬はとても寒い。,1,「冷たい・寒い」のほかに「かぜ」の意味もある（catch a cold）。
+early,早い,adjective,We took an early train to school.,私たちは早い電車に乗って学校へ行った。,1,時間が「早い」。スピードが「速い」は fast。反対は late。
+kind,親切な,adjective,She is kind to everyone.,彼女はみんなに親切だ。,1,名詞では「種類」の意味もある（What kind of 〜?）。kindness は「親切」。
+sleepy,眠い,adjective,I feel sleepy after lunch.,昼食のあと私は眠くなる。,1,sleep（眠る）+ -y（〜な状態の）＝眠い。rainy・sunny と同じ作り。
+young,若い、幼い,adjective,The young boy ran to his mother.,その幼い男の子は母親のもとへ走った。,1,名詞は youth（若さ）。反対は old。
+strong,強い,adjective,He is strong enough to lift the box.,彼は箱を持ち上げられるほど力が強い。,1,名詞は strength（強さ）。long → length と同じ形の変わり方。
+tired,疲れた,adjective,I was tired after the long walk.,長い散歩のあと私は疲れた。,1,tire（疲れさせる）の -ed 形で「疲れた」。be tired of 〜 は「〜にあきた」。
+breakfast,朝食,noun,I eat breakfast at seven every morning.,私は毎朝7時に朝食を食べる。,1,break（破る）+ fast（断食）。夜のあいだの「何も食べない時間」を破る食事だから朝食。
+umbrella,かさ,noun,Take an umbrella with you today.,今日はかさを持っていきなさい。,1,ラテン語の umbra（かげ）から「小さなかげ」。もとは日がさだった。
+hospital,病院,noun,My grandfather is in the hospital now.,祖父は今入院している。,1,hotel・host と同じ語源で、「客をもてなす場所」がもとの意味。
+station,駅,noun,The station is near my house.,駅は私の家の近くにある。,1,stand（立つ）の仲間で、「止まって立つ所」。gas station（ガソリンスタンド）にも使う。
+river,川,noun,We swam in the river last summer.,私たちは去年の夏に川で泳いだ。,1,ラテン語の「岸」から。川の名前は the Shinano River のように the をつける。
+flower,花,noun,She gave me a red flower.,彼女は私に赤い花をくれた。,1,flour（小麦粉）ともとは同じ語。発音も同じ（フラワー）。
+friend,友だち,noun,Ken is my best friend.,ケンは私の一番の友だちだ。,1,friendly（親しみやすい）、friendship（友情）も合わせて覚えよう。
+family,家族,noun,There are four people in my family.,私の家族は4人だ。,1,ラテン語の familia（家の人々）から。familiar（よく知っている）も仲間。
+homework,宿題,noun,I finished my homework before dinner.,私は夕食前に宿題を終えた。,1,home（家）+ work（仕事）＝「家でする仕事」→宿題。a homework とは言わない。
+dictionary,辞書,noun,Can I use your dictionary?,あなたの辞書を使ってもいいですか。,1,diction（言葉づかい）+ -ary（〜を集めたもの）＝「言葉を集めた本」。
+bicycle,自転車,noun,I go to school by bicycle.,私は自転車で学校に行く。,1,bi-（2つの）+ cycle（輪）＝「2つの輪」。tricycle（三輪車）の tri- は「3つ」。
+garden,庭,noun,There are many flowers in our garden.,私たちの庭にはたくさんの花がある。,1,yard（庭）ともとは同じ語源で、「囲まれた土地」。
+season,季節,noun,Spring is my favorite season.,春は私の一番好きな季節だ。,1,「味つけする」の意味もある。seasoning は「調味料」。
+weather,天気,noun,The weather is nice today.,今日は天気がよい。,1,whether（〜かどうか）と同じ発音。つづりのちがいに注意。
+sky,空,noun,The sky is very blue this morning.,今朝は空がとても青い。,1,もとは北欧の言葉で「雲」の意味だった。
+sea,海,noun,We can see the sea from the hotel.,そのホテルから海が見える。,1,the sea のように the をつけることが多い。seafood は「海の食べ物」。
+animal,動物,noun,What animal do you like?,あなたはどんな動物が好きですか。,1,anima（いのち・息）から「息をするもの」。animation（アニメ）も「いのちを吹きこむ」から。
+festival,祭り,noun,Let's go to the summer festival together.,いっしょに夏祭りに行こう。,1,feast（ごちそう）と同じ語源で、「お祝いの日」。
+clock,時計,noun,The clock on the wall is slow.,壁の時計は遅れている。,1,もとは「鐘（かね）」の意味。置き時計・かけ時計が clock、腕時計は watch。
+doctor,医者,noun,My aunt is a doctor.,私のおばは医者だ。,1,ラテン語の「教える人」から。大学の「博士」の意味もある。
+song,歌,noun,This song is popular in Japan.,この歌は日本で人気がある。,1,sing（歌う）の名詞形。sing → song と母音が変わる。
+question,質問,noun,May I ask you a question?,質問してもいいですか。,1,quest（さがし求める）と同じ語源で、「答えを求めること」。
+answer,答え,noun,Your answer is right.,あなたの答えは正しい。,1,an-（〜に対して）+ swer（言う）で「言い返す」。w は発音しない。
+country,国,noun,Japan is an island country.,日本は島国だ。,1,「国」のほかに「いなか」の意味もある（live in the country）。
+city,都市,noun,Osaka is a big city.,大阪は大きな都市だ。,1,citizen（市民）と同じ仲間。town（町）より大きいまちを指す。
+museum,博物館,noun,We visited a museum in Kyoto.,私たちは京都の博物館を訪れた。,1,学問・芸術の女神ミューズ（Muse）の神殿が語源。music も同じ仲間。
+player,選手,noun,He is a good soccer player.,彼はサッカーのうまい選手だ。,1,play（する・遊ぶ・演奏する）+ -er（〜する人）。
+present,プレゼント,noun,I got a present from my uncle.,私はおじからプレゼントをもらった。,1,pre-（前に）+ sent（ある）＝「目の前に差し出されたもの」→贈り物。「現在の」の意味もある。
+swim,泳ぐ,verb,Can you swim fast?,あなたは速く泳げますか。,1,過去形は swam、過去分詞は swum。swimming は m を2つ重ねる。
+sing,歌う,verb,We sing songs in music class.,私たちは音楽の授業で歌を歌う。,1,sing − sang − sung と変化する。singer は「歌手」。
+cook,料理する,verb,My father cooks dinner on Sundays.,父は日曜日に夕食を作る。,1,名詞で「料理人」の意味もある。cooker は「調理器具」なので注意。
+clean,そうじする,verb,Let's clean the classroom.,教室をそうじしよう。,1,形容詞で「きれいな」の意味もある。cleaner は「掃除機・掃除する人」。
+open,開ける,verb,Please open the window.,窓を開けてください。,1,形容詞の「開いている」でもある。反対は close。
+close,閉める,verb,Please close the door.,ドアを閉めてください。,1,動詞は「クローズ」（z の音）、形容詞「近い」は「クロース」（s の音）と読み分ける。
+help,手伝う,verb,Can you help me with my homework?,宿題を手伝ってくれますか。,1,Help yourself.（自由に取って食べてね）もよく使う。helpful は「役に立つ」。
+study,勉強する,verb,I study English every day.,私は毎日英語を勉強する。,1,student（生徒）と同じ語源で、「熱心に取り組む」がもとの意味。
+write,書く,verb,I write a letter to my grandmother.,私は祖母に手紙を書く。,1,w は発音しない（ライト）。right（右・正しい）と同じ発音。write − wrote − written。
+read,読む,verb,She reads a book every night.,彼女は毎晩本を読む。,1,read − read − read と形は同じで、過去形は「レッド」と読む。
+run,走る,verb,The dog runs in the park.,その犬は公園で走る。,1,run − ran − run。「経営する」の意味もある（run a shop）。
+walk,歩く,verb,I walk to school with my sister.,私は妹と歩いて学校に行く。,1,l は発音しない（ウォーク）。work（働く）と発音を区別しよう。
+drink,飲む,verb,I drink milk every morning.,私は毎朝牛乳を飲む。,1,drink − drank − drunk。名詞で「飲み物」の意味もある。
+eat,食べる,verb,We eat lunch at noon.,私たちは正午に昼食を食べる。,1,eat − ate − eaten。eat out は「外食する」。
+buy,買う,verb,I want to buy a new bag.,私は新しいかばんを買いたい。,1,buy − bought − bought。bye（さようなら）と同じ発音。
+sell,売る,verb,That shop sells fresh fruit.,あの店は新鮮な果物を売っている。,1,sell − sold − sold。反対は buy。seller は「売る人」。
+forget,忘れる,verb,Don't forget your umbrella.,かさを忘れないでね。,1,for-（離れて）+ get（つかむ）＝「つかんでいたものを手放す」→忘れる。
+remember,覚えている,verb,I remember his name.,私は彼の名前を覚えている。,1,re-（再び）+ memor（覚えている）。memory（記憶）と同じ仲間。
+jump,跳ぶ,verb,The cat can jump very high.,そのネコはとても高く跳べる。,1,カタカナの「ジャンプ」と同じ。jump rope は「なわとび」。
+catch,つかまえる,verb,The boy caught a big fish.,その男の子は大きな魚をつかまえた。,1,catch − caught − caught。catch a cold で「かぜをひく」。
+cry,泣く,verb,The baby is crying.,赤ちゃんが泣いている。,1,「泣く」のほかに「さけぶ」の意味もある。過去形は cried。
+finish,終える,verb,I finished the book yesterday.,私はきのうその本を読み終えた。,1,final（最後の）と同じ語源で、「終わりにする」。finish 〜ing の形で使う。
+teach,教える,verb,Mr. Sato teaches math.,佐藤先生は数学を教えている。,1,teach − taught − taught。teacher は「教える人」。
+hot,暑い,adjective,It is very hot today.,今日はとても暑い。,1,「暑い・熱い」のほかに「からい」の意味もある（hot curry）。
+happy,うれしい,adjective,I am happy to see you.,あなたに会えてうれしい。,1,hap（運）+ -y ＝「運がいい」がもとの意味。happen（起こる）も仲間。
+sad,悲しい,adjective,She looked sad after the game.,試合のあと彼女は悲しそうだった。,1,もとは「満ち足りた・あきた」という意味だった。名詞は sadness。
+beautiful,美しい,adjective,The sunset is beautiful.,夕日が美しい。,1,beauty（美しさ）+ -ful（〜でいっぱいの）＝「美しさでいっぱい」。
+new,新しい,adjective,I have a new bike.,私は新しい自転車を持っている。,1,news（ニュース）は「新しいこと」から。
+old,古い,adjective,This temple is very old.,この寺はとても古い。,1,「古い」のほかに「年をとった」。How old are you? の old。
+long,長い,adjective,My sister has long hair.,私の姉は髪が長い。,1,名詞は length（長さ）。反対は short。
+short,短い,adjective,Summer vacation is too short.,夏休みは短すぎる。,1,「短い」のほかに「背が低い」の意味もある。shortcut は「近道」。
+tall,背が高い,adjective,My brother is very tall.,私の兄はとても背が高い。,1,背や建物など、縦に長いものが「高い」。値段や温度の「高い」は high を使う。
+hungry,おなかがすいた,adjective,I am hungry. Let's eat.,おなかがすいた。食べよう。,1,hunger（空腹）+ -y。「ハングリー精神」の hungry。
+easy,かんたんな,adjective,This question is easy.,この問題はかんたんだ。,1,ease（楽さ）+ -y。Take it easy.（気楽にね）
+difficult,難しい,adjective,Math is difficult for me.,数学は私には難しい。,1,dif-（〜でない）+ facile（たやすい）＝「たやすくない」。
+fast,速い,adjective,He is a fast runner.,彼は走るのが速い。,1,動きが「速い」。時間が「早い」は early。「速く」も fast のまま使う。
+slow,遅い,adjective,This computer is slow.,このパソコンは遅い。,1,slowly（ゆっくりと）は slow + -ly。反対は fast。
+heavy,重い,adjective,This box is too heavy for me.,この箱は私には重すぎる。,1,heave（持ち上げる）と同じ仲間で、「持ち上げるのが大変な」。heavy rain は「大雨」。
+quiet,静かな,adjective,Please be quiet in the library.,図書館では静かにしてください。,1,quite（とても）とつづりが似ているので注意。quiet は「クワイエット」。
+famous,有名な,adjective,She is a famous singer.,彼女は有名な歌手だ。,1,fame（名声）+ -ous（〜に満ちた）。
+delicious,おいしい,adjective,This cake is delicious.,このケーキはおいしい。,1,delight（大喜び）と同じ仲間で、「喜びをあたえる」→おいしい。
+cute,かわいい,adjective,Your puppy is so cute.,あなたの子犬はとてもかわいい。,1,acute（するどい）の a がとれた形で、もとは「かしこい・ぬけめない」の意味。
+environment,環境,noun,We must protect the environment.,私たちは環境を守らなければならない。,3,environ（取り巻く）+ -ment ＝「人を取り巻くもの」→環境。
+experience,経験,noun,Traveling abroad was a great experience.,海外旅行はすばらしい経験だった。,3,experiment（実験）と同じ語源で、「ためしてみること」。
+opinion,意見,noun,What is your opinion about this plan?,この計画についてあなたの意見は？,3,"ラテン語の「考える」から。In my opinion, 〜（私の考えでは〜）の形でよく使う。"
+custom,習慣、風習,noun,Bowing is a custom in Japan.,おじぎは日本の習慣だ。,3,costume（衣装）と同じ語源。customer（客）は「いつも来る人」、customs は「税関」。
+society,社会,noun,Young people are the future of society.,若者は社会の未来だ。,3,social（社会の）と同じ仲間で、もとは「仲間」の意味。
+tradition,伝統,noun,The festival is an old tradition in our town.,その祭りは私たちの町の古い伝統だ。,3,trans-（向こうへ）+ dare（わたす）から、「次の世代へわたすもの」。
+journey,旅,noun,The journey to the island took two days.,その島への旅は2日かかった。,3,フランス語の jour（1日）から、もとは「1日分の旅」。journal（日誌）も仲間。
+victory,勝利,noun,The team celebrated its victory.,チームは勝利を祝った。,3,victor（勝者）から。Vサインの V は victory の頭文字。
+knowledge,知識,noun,Reading books gives us knowledge.,本を読むことは私たちに知識を与える。,3,know（知る）の名詞形。k は発音しない（ナレッジ）。
+population,人口,noun,The population of this city is growing.,この都市の人口は増えている。,3,ラテン語の populus（人々）から。popular（人々に好かれる）も仲間。
+government,政府,noun,The government made a new rule.,政府は新しい規則を作った。,3,govern（治める）+ -ment。govern はもとギリシャ語で「船のかじを取る」。
+century,世紀,noun,This temple is over a century old.,この寺は100年以上前のものだ。,3,cent-（100）から。cent（1ドルの100分の1）や percent も仲間。
+improve,上達する、改善する,verb,I want to improve my English.,私は英語を上達させたい。,3,もとは「利益になるようにする」という意味。improvement は「改善」。
+protect,守る,verb,Trees protect animals from the sun.,木々は動物を日ざしから守る。,3,pro-（前に）+ tect（おおう）＝「前をおおって守る」。
+support,支える、支持する,verb,My family always supports me.,家族はいつも私を支えてくれる。,3,sup-（下から）+ port（運ぶ）＝「下から支える」。サポーターも同じ。
+recycle,再利用する,verb,We recycle bottles and cans.,私たちはびんや缶を再利用する。,3,re-（再び）+ cycle（回す）＝「もう一度めぐらせる」。
+invite,招待する,verb,I will invite her to my party.,私は彼女をパーティーに招待するつもりだ。,3,invitation（招待状）とセットで。invite 人 to 〜 で「人を〜に招く」。
+introduce,紹介する,verb,Let me introduce my friend to you.,私の友人をあなたに紹介させてください。,3,intro-（中へ）+ duce（導く）＝「中へ連れてくる」→紹介する。
+discover,発見する,verb,Scientists discovered a new star.,科学者たちは新しい星を発見した。,3,dis-（取り去る）+ cover（おおい）＝「おおいを取る」→発見する。
+prepare,準備する,verb,She is preparing for the exam.,彼女は試験の準備をしている。,3,pre-（前もって）+ pare（用意する）。prepare for 〜 で「〜に備える」。
+receive,受け取る,verb,I received a letter from my uncle.,私はおじから手紙を受け取った。,3,re-（もとへ）+ ceive（取る）。receipt（レシート）も同じ仲間。
+suggest,提案する,verb,I suggest going there by bus.,私はバスでそこへ行くことを提案する。,3,sug-（下から）+ gest（運ぶ）＝「下からそっと差し出す」→提案する。
+popular,人気のある,adjective,This song is popular among students.,この歌は学生の間で人気がある。,3,ラテン語の populus（人々）から「人々に好かれる」。population と同じ仲間。
+important,重要な,adjective,Sleep is important for your health.,睡眠は健康にとって重要だ。,3,import（中に運びこむ）の仲間。「中に運びこむほど大事な」と覚えよう。
+dangerous,危険な,adjective,It is dangerous to swim here.,ここで泳ぐのは危険だ。,3,danger（危険）+ -ous（〜に満ちた）。
+necessary,必要な,adjective,Water is necessary for life.,水は生命に必要だ。,3,ne-（〜でない）+ cess（ゆずる）＝「ゆずれない」→必要な。
+special,特別な,adjective,Today is a special day for us.,今日は私たちにとって特別な日だ。,3,species（種類）と同じ語源で、「特別な種類の」。
+foreign,外国の,adjective,She is studying a foreign language.,彼女は外国語を勉強している。,3,g は発音しない（フォーリン）。ラテン語の「戸の外」から。foreigner は「外国人」。
+polite,礼儀正しい,adjective,He is always polite to older people.,彼は年上の人にいつも礼儀正しい。,3,もとは「みがかれた」の意味。反対は impolite（失礼な）。
+similar,似ている,adjective,These two bags are very similar.,この2つのかばんはとてもよく似ている。,3,same（同じ）と同じ仲間。be similar to 〜 で「〜に似ている」。
+information,情報,noun,You can get information on the Internet.,インターネットで情報を得られる。,3,in-（中に）+ form（形）＝「頭の中に形をつくる」。a をつけず、複数形にもしない。
+energy,エネルギー,noun,We should save energy at home.,私たちは家でエネルギーを節約すべきだ。,3,ギリシャ語の en（中に）+ ergon（仕事）＝「中にある働く力」。
+culture,文化,noun,I am interested in Japanese culture.,私は日本の文化に興味がある。,3,cultivate（耕す）と同じ語源で、「心を耕すこと」→文化。
+history,歴史,noun,This town has a long history.,この町には長い歴史がある。,3,story（物語）と同じ語源。
+science,科学,noun,Science helps us understand the world.,科学は私たちが世界を理解する助けになる。,3,ラテン語の scire（知る）から「知識」。scientist は「科学者」。
+future,未来,noun,What do you want to be in the future?,あなたは将来何になりたいですか。,3,反対は past（過去）。in the future で「将来」。
+nature,自然,noun,We should live in harmony with nature.,私たちは自然と調和して暮らすべきだ。,3,native（生まれつきの）と同じ語源で、「生まれたままのもの」。natural は「自然の」。
+health,健康,noun,Walking every day is good for your health.,毎日歩くことは健康によい。,3,heal（治す）や whole（全体の）と同じ語源で、「欠けていない状態」。
+effort,努力,noun,Her effort made the team stronger.,彼女の努力がチームを強くした。,3,ef-（外へ）+ fort（力）＝「力を外に出すこと」→努力。
+language,言語,noun,How many languages can you speak?,あなたはいくつの言語を話せますか。,3,フランス語の langue（舌）から、「舌で話すもの」→言語。
+volunteer,ボランティア,noun,She works as a volunteer at the hospital.,彼女は病院でボランティアとして働いている。,3,ラテン語の「自分の意志で」から。自分から進んで手を挙げる人。
+temperature,温度,noun,The temperature of the water is 20 degrees.,水の温度は20度だ。,3,temper（ほどよく整える）と同じ仲間。体温の意味でも使う。
+relationship,関係,noun,They have a good relationship.,彼らはよい関係を築いている。,3,relation（関係）+ -ship（状態）。friendship と同じ -ship。
+communication,コミュニケーション,noun,Communication is important in a team.,チームではコミュニケーションが大切だ。,3,common（共通の）と同じ語源で、「共有すること」。
+problem,問題,noun,Plastic waste is a big problem.,プラスチックごみは大きな問題だ。,3,ギリシャ語の「前に投げ出されたもの」→目の前の課題。
+reason,理由,noun,Tell me the reason for your choice.,あなたがそれを選んだ理由を教えて。,3,ラテン語の ratio（計算・考え）から。the reason for 〜 で「〜の理由」。
+result,結果,noun,I was happy with the result of the test.,私はテストの結果に満足した。,3,re-（後ろへ）+ sult（跳ぶ）＝「はね返ってきたもの」→結果。
+purpose,目的,noun,What is the purpose of your visit?,訪問の目的は何ですか。,3,propose（提案する）と同じ語源で、「前に置いたもの」→目的。
+accident,事故,noun,There was a car accident near the school.,学校の近くで自動車事故があった。,3,ac-（〜へ）+ cid（落ちる）＝「ふりかかってくること」。by accident で「偶然に」。
+disaster,災害,noun,We must prepare for natural disasters.,私たちは自然災害に備えなければならない。,3,dis-（悪い）+ aster（星）＝「悪い星回り」。asterisk（＊）も「星」。
+pollution,汚染,noun,Air pollution is a serious problem in big cities.,大都市では大気汚染が深刻な問題だ。,3,pollute（汚す）の名詞形。air pollution（大気汚染）、water pollution（水質汚染）。
+technology,科学技術,noun,Technology has changed our lives.,科学技術は私たちの生活を変えた。,3,ギリシャ語の techne（技術）+ -logy（学問）。technique（テクニック）も仲間。
+advice,助言,noun,My teacher gave me some good advice.,先生は私によい助言をくれた。,3,ad-（〜に）+ vice（見る）で、「見て意見を言うこと」。動詞は advise（z の音）。
+skill,技能,noun,Cooking is a useful skill.,料理は役に立つ技能だ。,3,skillful（上手な）は skill + -ful。
+memory,記憶,noun,He has a good memory for names.,彼は名前の記憶力がよい。,3,memorize（暗記する）や remember と同じ仲間。
+material,材料,noun,Wood is a natural material.,木は自然の材料だ。,3,matter（物質）と同じ語源。raw material は「原料」。
+resource,資源,noun,Water is an important resource.,水は大切な資源だ。,3,re-（再び）+ source（わき出る）＝「何度もわき出るもの」→資源。
+citizen,市民,noun,Every citizen has the right to vote.,すべての市民に投票する権利がある。,3,city（都市）と同じ仲間で、「都市に住む人」。
+decide,決める,verb,I decided to join the tennis club.,私はテニス部に入ることに決めた。,3,de-（離して）+ cide（切る）＝「迷いを断ち切る」→決める。名詞は decision。
+explain,説明する,verb,Can you explain the rule again?,もう一度ルールを説明してくれますか。,3,ex-（外へ）+ plain（平らな・はっきりした）＝「平らにしてわかりやすくする」。
+realize,気づく,verb,I realized that I was wrong.,私は自分がまちがっていたと気づいた。,3,real（本当の）+ -ize（〜にする）。「本当だと気づく」。「実現する」の意味もある。
+reduce,減らす,verb,We need to reduce food waste.,私たちは食品ロスを減らす必要がある。,3,re-（もとへ）+ duce（導く）＝「引き戻す」→減らす。3R の Reduce。
+increase,増える,verb,The number of foreign visitors is increasing.,外国人観光客の数が増えている。,3,in-（上に）+ crease（育つ）＝「育って増える」。反対は decrease。
+continue,続ける,verb,She continued to practice the piano.,彼女はピアノの練習を続けた。,3,contain（ふくむ）と同じ語源で、「つながりを保つ」→続ける。
+develop,発展させる,verb,The city developed its tourism.,その市は観光業を発展させた。,3,de-（取る）+ velop（包む）＝「包みを開く」→発展させる。envelope（封筒）は「包むもの」。
+express,表現する,verb,It is hard to express my feelings in English.,英語で自分の気持ちを表現するのは難しい。,3,ex-（外へ）+ press（押す）＝「気持ちを外に押し出す」→表現する。
+believe,信じる,verb,I believe that you can do it.,あなたならできると私は信じている。,3,名詞は belief（信念）。believe in 〜 で「〜の存在や力を信じる」。
+solve,解決する,verb,We worked together to solve the problem.,私たちはその問題を解決するために協力した。,3,ラテン語の「ほどく」から。名詞は solution（解決）。
+imagine,想像する,verb,Imagine a world without music.,音楽のない世界を想像してみて。,3,image（イメージ）の動詞形で、「頭の中にイメージをえがく」。
+respect,尊敬する,verb,I respect my parents.,私は両親を尊敬している。,3,re-（ふり返って）+ spect（見る）＝「ふり返って見る」→尊敬する。
+compare,比べる,verb,Compare your answer with your partner's.,あなたの答えをペアの人の答えと比べなさい。,3,com-（いっしょに）+ par（等しい）＝「並べて比べる」。ゴルフの「パー」も par。
+collect,集める,verb,He collects old coins.,彼は古い硬貨を集めている。,3,col-（いっしょに）+ lect（集める）。collection（コレクション）。
+produce,生産する,verb,This factory produces cars.,この工場は自動車を生産している。,3,pro-（前に）+ duce（導く）＝「前に引き出す」→生産する。product は「製品」。
+borrow,借りる,verb,May I borrow your pen?,あなたのペンを借りてもいいですか。,3,「借りる」は borrow、「貸す」は lend。セットで覚えよう。
+allow,許可する,verb,My parents allowed me to go camping.,両親は私がキャンプに行くのを許してくれた。,3,allow 人 to 〜 で「人が〜するのを許す」。ow は「アウ」と読む（アラウ）。
+avoid,避ける,verb,Try to avoid eating too much sugar.,砂糖のとりすぎを避けるようにしなさい。,3,もとは「からっぽにする・立ちのく」の意味。avoid 〜ing の形で使う。
+share,共有する,verb,Let's share our ideas in groups.,グループで考えを共有しよう。,3,「分ける」がもとの意味。SNS の「シェア」と同じ。
+waste,むだにする,verb,Don't waste your time.,時間をむだにしてはいけない。,3,vast（広大な）と同じ語源で、「荒れ地」→「むだにする」。
+communicate,意思を伝え合う,verb,We can communicate with people all over the world.,私たちは世界中の人々と意思を伝え合える。,3,common（共通の）と同じ語源で、「共有する」→意思を伝え合う。
+achieve,達成する,verb,She worked hard to achieve her goal.,彼女は目標を達成するために一生懸命努力した。,3,フランス語の「頭（chef）まで行く」→やりとげる。achievement は「達成」。
+encourage,励ます,verb,My friends encouraged me before the game.,試合の前に友だちが私を励ましてくれた。,3,en-（〜にする）+ courage（勇気）＝「勇気をあたえる」→励ます。
+global,地球規模の,adjective,Climate change is a global problem.,気候変動は地球規模の問題だ。,3,globe（地球・球）+ -al。「グローバル化」の global。
+useful,役に立つ,adjective,This app is very useful for studying.,このアプリは勉強にとても役に立つ。,3,use（使う）+ -ful（〜でいっぱいの）＝役に立つ。反対は useless。
+healthy,健康な,adjective,Eating vegetables keeps you healthy.,野菜を食べると健康でいられる。,3,health（健康）+ -y。healthy food は「体によい食べ物」。
+modern,現代的な,adjective,The city has many modern buildings.,その市には現代的な建物がたくさんある。,3,ラテン語の modo（ちょうど今）から「今の」。
+convenient,便利な,adjective,Living near the station is convenient.,駅の近くに住むのは便利だ。,3,con-（いっしょに）+ ven（来る）＝「都合よく集まってくる」。convenience store の convenience は名詞形。
+comfortable,快適な,adjective,This chair is comfortable.,このいすは座り心地がよい。,3,com-（強く）+ fort（力）で「力づける」→心地よい。
+serious,深刻な,adjective,Lack of water is a serious problem in some countries.,いくつかの国では水不足が深刻な問題だ。,3,「深刻な」のほかに「まじめな・本気の」の意味もある。Are you serious?（本気？）
+possible,可能な,adjective,Is it possible to finish this by tomorrow?,明日までにこれを終えることは可能ですか。,3,ラテン語の posse（できる）から。反対は impossible。power も同じ仲間。
+familiar,よく知っている,adjective,This song is familiar to me.,この歌は私にはなじみがある。,3,family（家族）と同じ語源で、「家族のように身近な」→よく知っている。
+international,国際的な,adjective,She wants to work for an international company.,彼女は国際的な会社で働きたいと思っている。,3,inter-（〜の間）+ national（国の）＝「国と国の間の」。
+local,地元の,adjective,We bought vegetables at a local market.,私たちは地元の市場で野菜を買った。,3,location（場所）と同じ語源で、「その場所の」→地元の。
+elderly,年配の,adjective,He helped an elderly woman on the train.,彼は電車で年配の女性を手助けした。,3,old の比較級 elder + -ly。old より丁寧な言い方。
+honest,正直な,adjective,Tom is an honest boy.,トムは正直な少年だ。,3,h は発音しない（オネスト）。だから an honest boy のように an をつける。
+brave,勇敢な,adjective,The brave firefighter saved the child.,勇敢な消防士がその子を救った。,3,名詞は bravery（勇気）。応援の Bravo! も同じ仲間。
+curious,好奇心の強い,adjective,Children are curious about everything.,子どもは何にでも好奇心をもつ。,3,cure（世話）と同じ語源で、「気にかける」→好奇心の強い。名詞は curiosity。
+responsible,責任のある,adjective,You are responsible for your own actions.,自分の行動には自分で責任がある。,3,respond（応える）+ -ible（〜できる）＝「応えることができる」→責任のある。
+ancient,古代の,adjective,We learned about ancient Egypt.,私たちは古代エジプトについて学んだ。,3,ante-（前の）から「ずっと前の」。
+enough,じゅうぶんな,adjective,We have enough food for everyone.,全員にじゅうぶんな食べ物がある。,3,gh を「フ」と読む（イナフ）。enough time のように名詞の前に置く。
+various,さまざまな,adjective,People from various countries live here.,さまざまな国の人々がここに住んでいる。,3,vary（変わる）の形容詞形で、「いろいろに変わる」。variety（多様さ）も仲間。
+phenomenon,現象,noun,The aurora is a natural phenomenon seen near the poles.,オーロラは極地の近くで見られる自然現象だ。,5,ギリシャ語の「現れるもの」から。複数形は phenomena。
+hypothesis,仮説,noun,The scientist tested her hypothesis with an experiment.,その科学者は実験で自分の仮説を検証した。,5,hypo-（下に）+ thesis（置くこと）＝「議論の土台に置く考え」→仮説。
+controversy,論争,noun,The new law caused great controversy.,その新しい法律は大きな論争を引き起こした。,5,contro-（反対に）+ vers（向く）＝「反対を向くこと」→論争。
+tendency,傾向,noun,Young people have a tendency to use smartphones a lot.,若者はスマートフォンをよく使う傾向がある。,5,tend（向かう・傾く）+ -ency。tend to 〜（〜しがちだ）とセットで。
+perspective,視点、見方,noun,Try to see the problem from a different perspective.,その問題を別の視点から見てみなさい。,5,per-（通して）+ spect（見る）＝「見通すこと」→視点。
+sustainability,持続可能性,noun,Sustainability is a key goal for modern cities.,持続可能性は現代の都市の重要な目標だ。,5,sus-（下から）+ tain（保つ）＝「下から支え続ける」。SDGs の S は sustainable。
+inequality,不平等,noun,Income inequality is a serious social issue.,所得の不平等は深刻な社会問題だ。,5,in-（〜でない）+ equal（等しい）+ -ity。
+prejudice,偏見,noun,Education helps reduce prejudice.,教育は偏見を減らす助けになる。,5,pre-（前に）+ judice（判断）＝「よく知る前に判断すること」→偏見。
+innovation,革新、新しい技術,noun,Innovation drives economic growth.,革新は経済成長を促す。,5,in-（中に）+ nov（新しい）＝「新しいものを取り入れること」。novel（小説）も仲間。
+consensus,合意、意見の一致,noun,The members reached a consensus after a long discussion.,メンバーは長い議論のあと合意に達した。,5,con-（いっしょに）+ sens（感じる）＝「同じように感じること」→合意。sense も仲間。
+hierarchy,階層（制）、序列,noun,The company has a strict hierarchy.,その会社には厳格な序列がある。,5,ギリシャ語の hieros（神聖な）+ archy（支配）。もとは「聖職者の位の順」。
+legislation,法律、立法,noun,New legislation will protect personal data.,新しい法律が個人情報を守る。,5,leg（法）+ lation（定めること）。legal（合法の）にも leg が入っている。
+enhance,高める、強化する,verb,Exercise can enhance your memory.,運動は記憶力を高めうる。,5,en-（〜にする）+ hance（高い）＝「高くする」。
+undermine,弱める、徐々に損なう,verb,Constant criticism can undermine confidence.,絶え間ない批判は自信を徐々に損なうことがある。,5,under（下を）+ mine（掘る）＝「下を掘って崩す」→徐々に弱める。
+accumulate,蓄積する、たまる,verb,Dust accumulated on the old shelf.,古い棚にほこりがたまった。,5,ac-（〜に）+ cumul（積み重ね）。積乱雲（cumulonimbus）の cumul も「積み重ね」。
+illustrate,説明する、例証する,verb,The graph illustrates the change in population.,そのグラフは人口の変化を示している。,5,il-（上に）+ lustr（光を当てる）＝「光を当てて明らかにする」。イラストも仲間。
+derive,由来する、引き出す,verb,Many English words derive from Latin.,多くの英単語はラテン語に由来する。,5,de-（から）+ rive（川）＝「川から水を引く」→由来する・引き出す。
+exploit,（資源などを）利用する、搾取する,verb,Some countries exploit natural resources too fast.,一部の国は天然資源をあまりに急いで利用する。,5,もとは「開く・広げる」の意味から「十分に活用する」。悪い意味では「搾取する」。
+hinder,妨げる,verb,Heavy rain hindered the rescue work.,大雨が救助活動を妨げた。,5,hind（後ろの）と同じ仲間で、「後ろに引き止める」→妨げる。
+assert,主張する、断言する,verb,He asserted that he was innocent.,彼は自分は無実だと主張した。,5,as-（〜に）+ sert（結びつける）で、「自分のものだと言い張る」→主張する。
+advocate,支持する、提唱する,verb,She advocates stronger protection for forests.,彼女は森林のより強い保護を提唱している。,5,ad-（〜に）+ voc（声）＝「声を上げて支持する」。voice・vocal も仲間。
+deteriorate,悪化する,verb,The patient's condition began to deteriorate.,患者の容体が悪化し始めた。,5,ラテン語の deterior（より悪い）から。反対は improve。
+ambiguous,あいまいな、複数の意味にとれる,adjective,The instructions were ambiguous and confusing.,その指示はあいまいで分かりにくかった。,5,ambi-（両方に）+ guous（動く）＝「どちらにも動く」→あいまいな。
+inevitable,避けられない,adjective,Change is inevitable in any society.,どんな社会でも変化は避けられない。,5,in-（〜できない）+ evit（避ける）＝「避けられない」。
+substantial,かなりの、相当な,adjective,She made a substantial contribution to the project.,彼女はそのプロジェクトにかなりの貢献をした。,5,substance（実体・中身）+ -ial ＝「中身がたっぷりある」→かなりの。
+reluctant,気が進まない、しぶしぶの,adjective,He was reluctant to share his opinion.,彼は自分の意見を言うのに気が進まなかった。,5,re-（反対に）+ luct（もがく）＝「さからってもがく」→気が進まない。
+intrinsic,本質的な、固有の,adjective,Curiosity is intrinsic to human nature.,好奇心は人間の本性に本質的に備わっている。,5,ラテン語の「内側に」から。反対は extrinsic（外的な）。
+prevalent,広く行きわたった、流行している,adjective,Smartphones are prevalent among teenagers.,スマートフォンは十代の間に広く行きわたっている。,5,pre-（前に）+ val（強い）＝「ほかより強い」→広く行きわたった。value も val の仲間。
+subtle,微妙な、かすかな,adjective,There is a subtle difference between the two words.,その2つの語には微妙な違いがある。,5,b は発音しない（サトル）。もとは「細かく織られた」の意味。
+vulnerable,傷つきやすい、脆弱な,adjective,Small children are vulnerable to infections.,幼い子どもは感染症にかかりやすい。,5,ラテン語の vulnus（傷）から「傷つけられうる」。
+assumption,前提、思い込み,noun,His argument is based on a false assumption.,彼の主張は誤った前提にもとづいている。,5,assume の名詞形。as-（〜に）+ sume（取る）＝「取りこむ」→思いこむ。
+dilemma,板ばさみ、ジレンマ,noun,She faced a dilemma between work and family.,彼女は仕事と家庭の板ばさみになった。,5,di-（2つ）+ lemma（前提）＝「2つの前提にはさまれる」。
+incentive,動機づけ、誘因,noun,Low taxes are an incentive for companies to invest.,低い税金は企業が投資する動機づけになる。,5,ラテン語の「調子を合わせてかき立てる」から。やる気を起こさせるもの。
+diversity,多様性,noun,Cultural diversity makes a society richer.,文化の多様性は社会を豊かにする。,5,di-（離れて）+ vers（向く）＝「別々の方向を向くこと」→多様性。
+ethics,倫理,noun,The new technology raises questions of ethics.,その新しい技術は倫理の問題を提起している。,5,ギリシャ語の ethos（習慣・性格）から。ethical は「倫理的な」。
+discrimination,差別,noun,Discrimination based on gender is not allowed.,性別にもとづく差別は認められない。,5,discriminate（区別する）の名詞形。dis-（離して）+ crim（分ける）。
+paradox,逆説、矛盾,noun,It is a paradox that more choice can make us less happy.,選択肢が多いほど幸福感が下がりうるというのは逆説だ。,5,para-（反して）+ dox（考え）＝「ふつうの考えに反すること」→逆説。
+implication,含意、影響,noun,We must consider the implications of this decision.,私たちはこの決定がもたらす影響を考えなければならない。,5,imply（ほのめかす）の名詞形。im-（中に）+ ply（折りたたむ）＝「中に折りこまれた意味」。
+criterion,基準,noun,Price is not the only criterion for choosing a product.,価格は製品を選ぶ唯一の基準ではない。,5,ギリシャ語の「判断する」から。critic（批評家）も仲間。複数形は criteria。
+alternative,代わりのもの、代案,noun,Solar power is an alternative to oil.,太陽光発電は石油に代わるものだ。,5,alter（変える）や alternate（交互の）と同じ語源で、「もう一方の」。
+obligation,義務,noun,Parents have an obligation to protect their children.,親には子どもを守る義務がある。,5,ob-（〜に向かって）+ lig（しばる）＝「しばりつけるもの」→義務。
+privilege,特権,noun,Education should be a right and not a privilege.,教育は特権ではなく権利であるべきだ。,5,privi（個人の）+ lege（法）＝「個人だけに適用される法」→特権。
+fluctuation,変動,noun,Fluctuations in oil prices affect the economy.,石油価格の変動は経済に影響する。,5,ラテン語の fluctus（波）から、「波のように上下すること」。fluid（流体）も仲間。
+intuition,直感,noun,She trusted her intuition and took the job.,彼女は自分の直感を信じてその仕事を引き受けた。,5,in-（中を）+ tuit（見る）＝「内側を見通すこと」→直感。
+compromise,妥協,noun,The two sides finally reached a compromise.,両者はついに妥協に達した。,5,com-（たがいに）+ promise（約束）＝「おたがいに約束しあう」→妥協。
+scrutiny,精査、綿密な調査,noun,The plan came under close scrutiny.,その計画は綿密に調べられた。,5,ラテン語の「ごみの中までさがす」から→精査。動詞は scrutinize。
+deficiency,欠乏、不足,noun,Vitamin deficiency can cause health problems.,ビタミンの欠乏は健康上の問題を引き起こしうる。,5,de-（離れて）+ fic（作る）＝「作り足りない」→欠乏。deficit（赤字）も仲間。
+prosperity,繁栄,noun,The country enjoyed peace and prosperity.,その国は平和と繁栄を享受した。,5,pro-（前に）+ sper（希望）＝「希望どおりに進む」→繁栄。
+cognition,認知,noun,Sleep plays an important role in human cognition.,睡眠は人間の認知に重要な役割を果たす。,5,co-（すっかり）+ gni（知る）。recognize（認識する）も仲間。
+metaphor,比喩、隠喩,noun,Calling life a journey is a common metaphor.,人生を旅にたとえるのはよくある比喩だ。,5,meta-（越えて）+ phor（運ぶ）＝「意味を別のものへ運ぶ」→比喩。
+anxiety,不安,noun,Many students feel anxiety before exams.,多くの学生が試験の前に不安を感じる。,5,anxious（心配な）の名詞形。ラテン語の「しめつける」から。
+integrity,誠実さ、高潔さ,noun,He is a man of great integrity.,彼は非常に誠実な人だ。,5,integer（整数・欠けていないもの）と同じ語源で「完全さ」→誠実さ。
+commodity,商品、産物,noun,Coffee is an important commodity for many countries.,コーヒーは多くの国にとって重要な商品だ。,5,ラテン語の commodus（便利な）から「役に立つもの」→商品。
+restriction,制限,noun,There are restrictions on the use of smartphones at school.,学校ではスマートフォンの使用に制限がある。,5,restrict（制限する）の名詞形。re-（後ろに）+ strict（しめつける）。strict（厳しい）も仲間。
+drought,干ばつ,noun,The long drought damaged the crops.,長い干ばつが作物に被害を与えた。,5,dry（乾いた）と同じ語源。ought は「アウト」と読む（ドラウト）。
+famine,飢饉,noun,Millions of people died in the famine.,その飢饉で何百万人もの人々が亡くなった。,5,ラテン語の fames（飢え）から。famished（腹ぺこの）も仲間。
+extinction,絶滅,noun,Many species are in danger of extinction.,多くの種が絶滅の危機にある。,5,ex-（外へ）+ stinct（消す）＝「火を消すこと」→絶滅。extinguisher は「消火器」。
+welfare,福祉,noun,The government spends a lot on social welfare.,政府は社会福祉に多くの予算を使っている。,5,well（よく）+ fare（やっていく）＝「うまくやっていくこと」→福祉。
+alleviate,和らげる、軽減する,verb,This medicine will alleviate the pain.,この薬は痛みを和らげるだろう。,5,al-（〜に）+ levi（軽い）＝「軽くする」→和らげる。elevator も lev の仲間。
+comprehend,理解する,verb,It is hard to comprehend the size of the universe.,宇宙の大きさを理解するのは難しい。,5,com-（すっかり）+ prehend（つかむ）＝「すっかりつかむ」→理解する。
+contemplate,熟考する,verb,He contemplated quitting his job.,彼は仕事を辞めることをじっくり考えた。,5,con-（強く）+ templ（神殿）。もとは「神殿で占いのために空を見つめる」。temple も仲間。
+deprive,奪う,verb,The war deprived the children of their education.,戦争は子どもたちから教育を奪った。,5,de-（完全に）+ prive（奪う）。deprive A of B で「A から B を奪う」。private も仲間。
+diminish,減少する、小さくなる,verb,His influence diminished over the years.,彼の影響力は年月とともに小さくなった。,5,mini（小さい）が入っている。minimum・mini と同じ仲間。
+facilitate,促進する、容易にする,verb,The Internet facilitates communication.,インターネットは意思の疎通を容易にする。,5,facile（たやすい）+ -ate ＝「たやすくする」。facility（施設）も仲間。
+implement,実行する、実施する,verb,The city implemented a new recycling plan.,市は新しいリサイクル計画を実施した。,5,im-（中に）+ ple（満たす）。名詞では「道具」の意味もある。
+impose,課す、押しつける,verb,The government imposed a tax on sugar.,政府は砂糖に税を課した。,5,im-（上に）+ pose（置く）＝「上に置いて押しつける」。
+manipulate,操作する、巧みに操る,verb,Advertisements sometimes manipulate our feelings.,広告はときに私たちの感情を巧みに操る。,5,mani（手）が入っていて「手で扱う」。manual（手動の）も同じ仲間。
+perceive,知覚する、気づく,verb,Animals perceive the world differently from us.,動物は私たちとは違ったふうに世界を知覚する。,5,per-（すっかり）+ ceive（つかむ）＝「すっかりとらえる」→知覚する。receive と同じ ceive。
+prohibit,禁止する,verb,Smoking is prohibited in this building.,この建物内での喫煙は禁止されている。,5,pro-（前に）+ hibit（持つ）＝「前に立ちはだかる」→禁止する。
+refute,反論する、論破する,verb,The scientist refuted the old theory.,その科学者は古い説を論破した。,5,re-（押し返す）+ fute（打つ）＝「打ち返す」→論破する。
+abolish,廃止する,verb,Many countries have abolished the death penalty.,多くの国が死刑を廃止した。,5,ラテン語の「消し去る」から。名詞は abolition（廃止）。
+resemble,似ている,verb,She closely resembles her mother.,彼女は母親にとてもよく似ている。,5,re-（くり返し）+ semble（似ている）。similar と同じ仲間。resemble to とは言わない。
+retain,保持する、保つ,verb,The town retains its old atmosphere.,その町は昔の雰囲気を保っている。,5,re-（後ろに）+ tain（保つ）＝「手元にとどめる」。contain・maintain も同じ tain。
+speculate,推測する,verb,Experts speculate about the cause of the accident.,専門家たちはその事故の原因を推測している。,5,ラテン語の specula（見張り台）から「高いところから見る」→推測する。
+subsidize,補助金を出す,verb,The government subsidizes electric cars.,政府は電気自動車に補助金を出している。,5,subsidy（補助金）の動詞形。もとは「後ろに控える援軍」の意味。
+suppress,抑える、鎮圧する,verb,She tried to suppress her anger.,彼女は怒りを抑えようとした。,5,sup-（下に）+ press（押す）＝「押さえつける」。
+transform,一変させる,verb,Smartphones have transformed the way we live.,スマートフォンは私たちの暮らし方を一変させた。,5,trans-（越えて）+ form（形）＝「形を変える」→一変させる。
+verify,検証する、確かめる,verb,Please verify the information before you share it.,情報を共有する前に確かめてください。,5,ver（真実）+ -ify（〜にする）＝「真実だと確かめる」。very も ver の仲間。
+yield,生み出す、産出する,verb,The research yielded important results.,その研究は重要な成果を生み出した。,5,「生み出す」のほかに「屈する・道をゆずる」の意味もある。アメリカの標識 YIELD は「ゆずれ」。
+compensate,補償する、埋め合わせる,verb,The company compensated the workers for their losses.,会社は労働者の損失を補償した。,5,com-（いっしょに）+ pens（重さをはかる）＝「つり合わせる」→埋め合わせる。
+emerge,現れる、出現する,verb,New problems emerged after the change.,変更のあとで新たな問題が現れた。,5,e-（外へ）+ merge（沈む）＝「沈んでいたものが出てくる」。emergency（緊急事態）も仲間。
+arbitrary,恣意的な、勝手な,adjective,The rule seems arbitrary to many students.,その規則は多くの生徒には恣意的に思える。,5,arbiter（判断する人）から「その人の判断しだいの」→恣意的な。
+comprehensive,包括的な,adjective,The report gives a comprehensive overview of the issue.,その報告書はこの問題を包括的に概観している。,5,comprehend（すっかりつかむ）の形容詞形で、「すべてをつかんだ」→包括的な。
+conspicuous,目立つ,adjective,She wore a conspicuous red hat.,彼女は目立つ赤い帽子をかぶっていた。,5,con-（すっかり）+ spic（見る）＝「すっかり見える」→目立つ。
+deliberate,意図的な、故意の,adjective,It was a deliberate attempt to mislead the public.,それは人々を欺こうとする意図的な試みだった。,5,de-（すっかり）+ liber（天びんではかる）＝「よく考えた」→意図的な。動詞では「熟考する」。
+empirical,経験的な、実証的な,adjective,There is little empirical evidence for the claim.,その主張を裏づける実証的な証拠はほとんどない。,5,ギリシャ語の「経験」から。「理屈より観察や実験にもとづく」というニュアンス。
+explicit,明示的な、はっきりした,adjective,The teacher gave explicit instructions.,先生ははっきりした指示を出した。,5,ex-（外へ）+ plic（折りたたむ）＝「折りたたみを広げた」→はっきりした。反対は implicit。
+feasible,実現可能な,adjective,Is the plan financially feasible?,その計画は資金面で実現可能だろうか。,5,フランス語の faire（する）から「することができる」。
+indispensable,不可欠な,adjective,Water is indispensable for life.,水は生命に不可欠だ。,5,in-（〜できない）+ dispense（なしですませる）+ -able ＝「なしではすませられない」。
+meticulous,細心の、きわめて注意深い,adjective,He is meticulous about details.,彼は細部にきわめて注意深い。,5,ラテン語の metus（恐れ）から、もとは「びくびくした」→細心の。
+obsolete,時代遅れの、廃れた,adjective,Fax machines are becoming obsolete.,ファックスは時代遅れになりつつある。,5,ラテン語の「使われなくなった」から。
+plausible,もっともらしい,adjective,Her explanation sounded plausible.,彼女の説明はもっともらしく聞こえた。,5,applause（拍手）と同じ語源で、もとは「拍手に値する」。
+profound,深い、重大な,adjective,The war had a profound effect on his life.,戦争は彼の人生に深い影響を与えた。,5,pro-（前に）+ found（底）＝「底まで深い」。foundation（土台）も仲間。
+redundant,余分な、不要な,adjective,Delete the redundant words in your essay.,作文の余分な語を削りなさい。,5,re-（再び）+ und（波）＝「波があふれる」→余分な。
+spontaneous,自発的な,adjective,The audience broke into spontaneous applause.,観客から自然と拍手がわき起こった。,5,ラテン語の sponte（自分の意志で）から。
+tentative,仮の、試験的な,adjective,We made a tentative plan for the trip.,私たちは旅行の仮の計画を立てた。,5,ラテン語の「試みる」から「試しの」→仮の。
+skeptical,懐疑的な,adjective,Many scientists are skeptical about the claim.,多くの科学者はその主張に懐疑的だ。,5,ギリシャ語の「よく調べる」から→疑い深い。名詞は skepticism。
+versatile,用途の広い、多才な,adjective,Rice is a versatile food.,米は用途の広い食べ物だ。,5,vers（向く・回る）が入っていて「どの方向にも向ける」→用途の広い。
+hostile,敵意のある,adjective,The crowd was hostile to the speaker.,群衆はその演説者に敵意を示した。,5,ラテン語の hostis（敵）から。名詞は hostility（敵意）。
+sophisticated,洗練された、高度な,adjective,This robot uses sophisticated technology.,このロボットは高度な技術を使っている。,5,ギリシャ語の sophos（賢い）から。philosophy（哲学）の soph も「知恵」。
