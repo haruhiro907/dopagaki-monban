@@ -7,8 +7,9 @@ DG.check = () => {
   if (id && (mode === "demo" || !DG.passed.has(id))) DG.showGate(id);
 };
 
-DG.store.load().then(() => {
-  DG.startRecording();
+DG.store.load().then(async () => {
+  DG.startRecording(); // 記録は単語データの読み込みを待たない
+  await DG.loadWords(); // 失敗してもフォールバックの24語でゲートは動く
   DG.check();
   window.addEventListener("yt-navigate-finish", DG.check);
   setInterval(DG.check, 1000);

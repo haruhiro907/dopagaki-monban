@@ -8,6 +8,21 @@
     return m < 60 ? `${m}分` : `${Math.floor(m / 60)}時間${m % 60}分`;
   };
 
+  // ゲートの設定（問題数・難易度）。既定は need 3問・level 1。
+  // level 1 が既定なのは、ペルソナが「少しだけ勉強が苦手な中1」で、
+  // level 2（中1の基礎）のデータがまだ存在しないため。
+  const DEFAULT_SETTINGS = { need: 3, level: 1 };
+  function normalizeSettings(s) {
+    const out = { need: DEFAULT_SETTINGS.need, level: DEFAULT_SETTINGS.level };
+    if (s && typeof s === "object") {
+      const need = Number(s.need);
+      if ([1, 2, 3, 4, 5].includes(need)) out.need = need;
+      const level = s.level === "all" ? "all" : Number(s.level);
+      if (level === "all" || [1, 3, 5].includes(level)) out.level = level;
+    }
+    return out;
+  }
+
   function render(state) {
     const usage = state.usage || {};
     const days = Object.keys(usage).sort();
@@ -17,11 +32,32 @@
     $("#usage-body").innerHTML = days.length
       ? days.map(d => `<tr><td>${d}</td><td>${fmtMin(usage[d])}</td></tr>`).join("")
       : `<tr><td colspan="2">まだ記録がありません</td></tr>`;
+    const st = normalizeSettings(state.settings);
+    $("#need-sel").value = String(st.need);
+    $("#level-sel").value = String(st.level);
   }
 
   function load() {
     chrome.storage.local.get(KEY, v => render((v && v[KEY]) || {}));
   }
+
+  function saveSettings() {
+    const settings = normalizeSettings({
+      need: Number($("#need-sel").value),
+      level: $("#level-sel").value === "all" ? "all" : Number($("#level-sel").value)
+    });
+    chrome.storage.local.get(KEY, v => {
+      const state = (v && v[KEY]) || {};
+      state.settings = settings;
+      chrome.storage.local.set({ [KEY]: state }, () => {
+        $("#settings-status").textContent = "設定を保存しました。";
+        $("#settings-status").className = "ok";
+      });
+    });
+  }
+
+  $("#need-sel").addEventListener("change", saveSettings);
+  $("#level-sel").addEventListener("change", saveSettings);
 
   // 書き出したファイルの形をチェックする。別アプリのファイルや壊れたデータは受け付けない
   function validate(data) {
@@ -37,6 +73,12 @@
       for (const [k, v] of Object.entries(s.usage)) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || typeof v !== "number" || v < 0) return "利用時間の値が正しくありません";
       }
+    }
+    if (s.settings !== undefined) {
+      if (typeof s.settings !== "object") return "設定の形が正しくありません";
+      if (s.settings.need !== undefined && ![1, 2, 3, 4, 5].includes(Number(s.settings.need))) return "問題数の値が正しくありません";
+      const lv = s.settings.level;
+      if (lv !== undefined && lv !== "all" && ![1, 3, 5].includes(Number(lv))) return "難易度の値が正しくありません";
     }
     return null;
   }

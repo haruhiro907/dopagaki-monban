@@ -19,6 +19,27 @@
 <body>
 <h1>ドパガキ門番 — 設定・記録</h1>
 
+<h2>ゲートの設定</h2>
+<p>クイズの問題数と難易度を変えられます。難易度はデータに実際にあるレベルだけ選べます（レベル2「中1の基礎」のデータはまだないため、選択肢にはありません）。</p>
+<label>問題数
+  <select id="need-sel">
+    <option value="1">1問</option>
+    <option value="2">2問</option>
+    <option value="3">3問</option>
+    <option value="4">4問</option>
+    <option value="5">5問</option>
+  </select>
+</label>
+<label>難易度
+  <select id="level-sel">
+    <option value="all">全部</option>
+    <option value="1">レベル1（小学生）</option>
+    <option value="3">レベル3（中学生）</option>
+    <option value="5">レベル5（高校生）</option>
+  </select>
+</label>
+<p id="settings-status"></p>
+
 <h2>今の記録</h2>
 <p id="summary">読み込み中…</p>
 <table>
