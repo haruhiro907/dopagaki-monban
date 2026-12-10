@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ドパガキ門番 — ゲート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="dg-page">
+  <header>
+    <span id="dg-badge">広告</span>
+    <span id="dg-title">ドパガキ門番</span>
+    <span id="dg-stats"><span class="dg-stat"><img class="dg-stat-ico" id="dg-star" src="assets/icon-star.png" alt="ポイント"><span id="dg-points">0pt</span></span><span class="dg-stat"><img class="dg-stat-ico dg-flame-ico" id="dg-flame" src="assets/flame.png" alt="連続日数"><span id="dg-streak">0日連続</span></span></span>
+    <details id="dg-settings">
+      <summary title="設定（問題数・難易度）" aria-label="設定（問題数・難易度）"><img class="dg-gear" src="assets/icon-gear.png" alt="設定"></summary>
+      <div class="dg-settings-panel">
+        <label>問題数
+          <select id="dg-need">
+            <option value="1">1問</option>
+            <option value="2">2問</option>
+            <option value="3" selected>3問</option>
+            <option value="4">4問</option>
+            <option value="5">5問</option>
+          </select>
+        </label>
+        <label>難易度（対象年齢）
+          <select id="dg-level">
+            <option value="all" selected>全部</option>
+            <option value="1">レベル1（小学生）</option>
+            <option value="3">レベル3（中学生）</option>
+            <option value="5">レベル5（高校生）</option>
+          </select>
+        </label>
+        <p id="dg-note">クイズに合格すると、ショートカットが開いてYouTubeに戻れます。合格から30分間はゲートが出ません。開かない場合は、ショートカット「dg-pass」を手動で実行してください。</p>
+      </div>
+    </details>
+  </header>
+
+  <main id="dg-gate">
+    <!-- プレイヤー（広告面）: 出題中は単語＋伏せ字ヒント、回答後は解説、合格時は門が開く -->
+    <section id="dg-player">
+      <div class="dg-player-main">
+        <div class="dg-ad-content">
+          <div id="dg-word"></div>
+          <div id="dg-adhint"></div>
+          <div id="dg-explain" hidden>
+            <div class="dg-ex-row"><span id="dg-ex-word"></span> ＝ <span id="dg-ex-mean"></span></div>
+            <div id="dg-ex-en"></div>
+            <div id="dg-ex-ja"></div>
+            <button id="dg-ex-tip" type="button"><img class="dg-tip-ico" src="assets/icon-bulb.png" alt=""><span class="dg-tip-label"></span></button>
+          </div>
+        </div>
+        <img id="dg-guard" src="assets/monban-question.png" alt="門番">
+      </div>
+      <div id="dg-skipzone">
+        <span id="dg-skipnote"></span>
+        <button id="dg-skip" hidden>広告をスキップ ▶</button>
+      </div>
+      <div id="dg-bar"><i></i></div>
+    </section>
+
+    <!-- 学習バー: レベル / TIP（タップで拡大） / 今日の進み具合 -->
+    <div id="dg-studybar">
+      <span id="dg-sb-level"></span>
+      <button id="dg-sb-tip" type="button"><img class="dg-tip-ico" src="assets/icon-bulb.png" alt=""><span class="dg-tip-label"></span></button>
+      <span id="dg-sb-today"><span id="dg-sb-today-text"></span><span id="dg-sb-track"><i></i></span></span>
+    </div>
+
+    <!-- クイズ -->
+    <section id="dg-quiz">
+      <div id="dg-count"></div>
+      <div id="dg-hint">意味を選んでください</div>
+      <div id="dg-choices"></div>
+      <div id="dg-feedback"></div>
+      <button id="dg-next" hidden>次へ</button>
+      <button id="dg-practice" hidden>練習モードでもう一回（ポイントなし）</button>
+    </section>
+  </main>
+
+  <!-- TIP拡大ポップアップ -->
+  <div id="dg-tip-modal" hidden>
+    <div class="dg-tip-box">
+      <div id="dg-tip-word"></div>
+      <p id="dg-tip-text"></p>
+      <button id="dg-tip-close" type="button">閉じる</button>
+    </div>
+  </div>
+</div>
+<script src="gate.js"></script>
+</body>
+</html>

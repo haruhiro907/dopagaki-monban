@@ -1,0 +1,362 @@
+// ドパガキ門番 Webアプリ版（iOS向けゲート画面）
+// 拡張版 src/ のクイズの仕組み（words・learning・gate）を移植したもの。
+// 違い: chrome.storage.local → localStorage、YouTubeへの割り込み → 独立した画面、
+// 合格後の遷移 → shortcuts://run-shortcut?name=dg-pass（ショートカットB「dg-pass」）。
+// 単語データは data/words.csv（300語）を読む。読めなければ24語の組み込みリストにフォールバック。
+// 見た目は捨てHTMLで確定したデザイン（DotGothic16＋レトロゲーム風＋門番キャラ）を反映。
+(function () {
+  const DG = window.DG = {};
+  DG.DAILY_GOAL = 30; // 1日の目標ポイント（3問正解 = 30pt）
+  DG.DAILY_QUESTIONS = 20; // 学習バーの「今日 ○/20問」の分母
+
+  // 門番キャラ（assets/ の切り出し画像。状態で切り替える）
+  DG.GUARD = {
+    question: "assets/monban-question.png", // 出題中
+    correct: "assets/monban-correct.png",   // 正解！
+    wrong: "assets/monban-wrong.png",       // 不正解
+    pass: "assets/monban-pass.png"          // 合格（SNS解放）
+  };
+
+  // ヘッダーのアイコン（スター＝ポイント表示、炎＝連続日数表示）。
+  // 炎は普段は静止画PNGで、合格した瞬間だけGIFに差し替えて燃えるアニメーションにする。
+  DG.FLAME = {
+    still: "assets/flame.png", // 普段の炎（静止画）
+    anim: "assets/flame.gif"   // 合格時の炎（アニメーション）
+  };
+  // 動きを減らす設定の人には合格時も静止画のままにする
+  DG.reducedMotion = () =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- 単語データ ----
+  // [en, ja, level（数字 1/3/5）, example_en, example_ja, tip]
+  DG.WORDS_FALLBACK = [
+    ["abandon","捨てる",1,"",""],["accurate","正確な",3,"",""],["achieve","達成する",1,"",""],["adopt","採用する",1,"",""],
+    ["benefit","利益",1,"",""],["consider","よく考える",1,"",""],["decline","断る・減少",1,"",""],["efficient","効率的な",1,"",""],
+    ["emphasize","強調する",1,"",""],["essential","不可欠な",1,"",""],["frequent","頻繁な",1,"",""],["generate","生み出す",1,"",""],
+    ["hesitate","ためらう",1,"",""],["improve","改善する",1,"",""],["influence","影響",1,"",""],["maintain","維持する",1,"",""],
+    ["negotiate","交渉する",1,"",""],["obtain","得る",1,"",""],["perform","実行する",1,"",""],["require","必要とする",1,"",""],
+    ["reveal","明らかにする",1,"",""],["significant","重要な",1,"",""],["sustain","持続させる",1,"",""],["tend","傾向がある",1,"",""]
+  ];
+  DG.WORDS = DG.WORDS_FALLBACK.slice();
+
+  // CSVパーサ（RFC 4180 相当）。ダブルクォートで囲まれたフィールド内のカンマ・改行・"" に対応する。
+  // naive な split(",") は使わない（tip や例文にカンマが入るため）。
+  DG.parseCSV = (text) => {
+    const rows = [];
+    let row = [], field = "", inQuotes = false;
+    const pushField = () => { row.push(field); field = ""; };
+    const pushRow = () => { pushField(); rows.push(row); row = []; };
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; } // "" は " 1文字
+          else inQuotes = false;
+        } else field += ch;
+      } else if (ch === '"') {
+        if (field === "") inQuotes = true;
+        else field += ch;
+      } else if (ch === ",") pushField();
+      else if (ch === "\r") { /* \n とセットで処理する */ }
+      else if (ch === "\n") pushRow();
+      else field += ch;
+    }
+    if (field !== "" || row.length) pushRow(); // 最終行（末尾に改行がない場合）
+    return rows;
+  };
+
+  // CSV 1行（7列: word,meaning_ja,pos,example_en,example_ja,level,tip）を単語配列に変換する。
+  // 列が足りない・word/意味が空の行は捨てる。
+  DG.csvRowToWord = (p) => {
+    if (!p || p.length < 7) return null;
+    const en = (p[0] || "").trim(), ja = (p[1] || "").trim();
+    if (!en || !ja) return null;
+    const level = Number(p[5]);
+    return [en, ja, [1, 3, 5].includes(level) ? level : 1, p[3] || "", p[4] || "", p[6] || ""];
+  };
+
+  DG.loadWords = async () => {
+    try {
+      if (typeof fetch !== "function") return;
+      const res = await fetch("data/words.csv");
+      if (!res.ok) return;
+      const rows = DG.parseCSV(await res.text());
+      if (!rows.length || rows[0][0] !== "word") return; // ヘッダ行がない = 想定外のCSV
+      const words = rows.slice(1).map(DG.csvRowToWord).filter(Boolean);
+      if (words.length >= 10) DG.WORDS = words;
+    } catch (e) { /* フォールバックの24語で続ける */ }
+  };
+
+  // ---- 設定（問題数・難易度） ----
+  // level は "all" | 1 | 3 | 5。旧形式 "basic"/"intermediate" が保存されていたら 1/3 に読み替える。
+  DG.settings = { need: 3, level: "all" };
+  DG.loadSettings = () => {
+    try {
+      const s = JSON.parse(localStorage.getItem("dg-settings") || "{}");
+      if ([1, 2, 3, 4, 5].includes(Number(s.need))) DG.settings.need = Number(s.need);
+      if (s.level === "basic") DG.settings.level = 1;
+      else if (s.level === "intermediate") DG.settings.level = 3;
+      else if (s.level === "all" || [1, 3, 5].includes(Number(s.level))) DG.settings.level = s.level === "all" ? "all" : Number(s.level);
+    } catch (e) {}
+  };
+  DG.saveSettings = () => {
+    try { localStorage.setItem("dg-settings", JSON.stringify(DG.settings)); } catch (e) {}
+  };
+  // 難易度で絞った出題プール。絞り込み結果が空なら全単語にフォールバックする（空プールで落ちないため）。
+  DG.wordPool = () => {
+    if (DG.settings.level === "all") return DG.WORDS;
+    const pool = DG.WORDS.filter(x => x[2] === DG.settings.level);
+    return pool.length ? pool : DG.WORDS;
+  };
+
+  // ---- 記録（拡張版と同じ形: dgキー） ----
+  DG.state = { points: 0, streak: 0, lastDate: "", review: [], todayPoints: 0, pointsDate: "", todayCount: 0 };
+  DG.store = {
+    load() {
+      try {
+        const s = JSON.parse(localStorage.getItem("dg") || "{}");
+        if (typeof s.points === "number") DG.state.points = s.points;
+        if (typeof s.streak === "number") DG.state.streak = s.streak;
+        if (typeof s.lastDate === "string") DG.state.lastDate = s.lastDate;
+        if (Array.isArray(s.review)) DG.state.review = s.review;
+        // 旧セーブデータには無いフィールドの既定値
+        if (typeof s.todayPoints === "number") DG.state.todayPoints = s.todayPoints;
+        if (typeof s.pointsDate === "string") DG.state.pointsDate = s.pointsDate;
+        if (typeof s.todayCount === "number") DG.state.todayCount = s.todayCount;
+      } catch (e) {}
+    },
+    save() {
+      try { localStorage.setItem("dg", JSON.stringify(DG.state)); } catch (e) {}
+    }
+  };
+  DG.today = () => new Date().toISOString().slice(0, 10);
+
+  // ---- ヒントの伏せ字化 ----
+  // 例文ヒント: 例文中の出題単語（活用形含む）を ＿＿＿ に置き換える。
+  DG.maskExample = (exEn, en) => {
+    if (!exEn || !en) return exEn || "";
+    const esc = en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return exEn.replace(new RegExp(esc + "\\w*", "gi"), "＿＿＿");
+  };
+  // TIPの伏せ版: 末尾の「→ ○○」（結論の意味）を隠し、本文中の答え（和訳）も伏せる。
+  // データ形式は変えず、表示時にだけ生成する。回答後の解説では全文を使う。
+  DG.maskTip = (tip, ja) => {
+    if (!tip) return "";
+    let head = tip, tail = "";
+    const i = tip.lastIndexOf("→");
+    if (i >= 0) { head = tip.slice(0, i + 1); tail = " ？？？"; }
+    (ja || "").split("・").forEach(p => {
+      if (p) head = head.split(p).join("？？？");
+    });
+    return head + tail;
+  };
+
+  // ---- 出題・判定（拡張版 src/learning.js と同じ考え方） ----
+  DG.shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  DG.nextQuestion = () => {
+    const pool = DG.wordPool();
+    let w, fromReview = false;
+    if (DG.state.review.length && Math.random() < 0.6) {
+      const en = DG.state.review[Math.floor(Math.random() * DG.state.review.length)];
+      w = pool.find(x => x[0] === en);
+      if (w) fromReview = true;
+    }
+    w = w || pool[Math.floor(Math.random() * pool.length)];
+    // プールから通常抽選でも、復習リストに入っている単語は「再出題」扱い（ポイント対象外）
+    if (!fromReview && DG.state.review.includes(w[0])) fromReview = true;
+    const wrong = DG.shuffle(pool.filter(x => x[0] !== w[0])).slice(0, 3).map(x => x[1]);
+    return { en: w[0], ja: w[1], level: w[2], exEn: w[3], exJa: w[4], tip: w[5], fromReview, choices: DG.shuffle([w[1], ...wrong]) };
+  };
+
+  // ---- ゲート画面 ----
+  DG.start = () => {
+    // 日が変わっていたら今日のポイント・問題数をリセット
+    if (DG.state.pointsDate !== DG.today()) {
+      DG.state.pointsDate = DG.today(); DG.state.todayPoints = 0; DG.state.todayCount = 0;
+    }
+    let correct = 0, locked = false, answered = false, practice = false, passed = false;
+    let q = DG.nextQuestion();
+    let advanceTimer = null;
+    const $ = s => document.querySelector(s);
+    const need = () => DG.settings.need;
+
+    function setGuard(kind) { $("#dg-guard").src = DG.GUARD[kind]; }
+    function currentTip() { return answered ? q.tip : DG.maskTip(q.tip, q.ja); }
+
+    function renderStats() {
+      $("#dg-points").textContent = `${DG.state.points}pt`;
+      $("#dg-streak").textContent = `${DG.state.streak}日連続`;
+      // 炎は合格画面の表示中だけGIF（燃える）。通常状態に戻ったら静止画に戻す。
+      // prefers-reduced-motion の場合は合格時も静止画のまま。
+      const flame = $("#dg-flame");
+      const want = (passed && !DG.reducedMotion()) ? DG.FLAME.anim : DG.FLAME.still;
+      if (flame.getAttribute("src") !== want) flame.src = want;
+    }
+    function renderStudyBar() {
+      const lv = DG.settings.level === "all" ? q.level : DG.settings.level;
+      $("#dg-sb-level").textContent = `Lv.${lv}`;
+      const tip = currentTip();
+      const tipBtn = $("#dg-sb-tip");
+      tipBtn.querySelector(".dg-tip-label").textContent = tip || "なし";
+      tipBtn.disabled = !tip;
+      const n = DG.state.todayCount || 0;
+      $("#dg-sb-today-text").textContent = `今日 ${n}/${DG.DAILY_QUESTIONS}問`;
+      $("#dg-sb-track i").style.width = Math.min(n / DG.DAILY_QUESTIONS * 100, 100) + "%";
+    }
+    // 長い単語（population など）が途中で改行されないよう、文字数で字を小さくする
+    function fitWord(el, text) {
+      el.textContent = text;
+      if (text.length > 8) { el.style.fontSize = "27px"; el.style.letterSpacing = ".07em"; }
+      else if (text.length > 6) { el.style.fontSize = "33px"; el.style.letterSpacing = ".09em"; }
+      else { el.style.fontSize = ""; el.style.letterSpacing = ""; }
+    }
+    function render() {
+      answered = false;
+      setGuard("question");
+      // プレイヤー（広告面）: 単語＋伏せ字例文ヒント
+      $("#dg-word").hidden = false;
+      fitWord($("#dg-word"), q.en);
+      const hint = $("#dg-adhint");
+      hint.hidden = false;
+      hint.textContent = q.exEn ? DG.maskExample(q.exEn, q.en) : "";
+      $("#dg-explain").hidden = true;
+      // 進捗表示は「正解 ○/○」1つだけ
+      $("#dg-count").textContent = `正解 ${correct}/${need()}`;
+      $("#dg-bar i").style.width = (correct / need() * 100) + "%";
+      $("#dg-skipnote").textContent = `あと${need() - correct}問正解でスキップできます`;
+      $("#dg-feedback").textContent = "";
+      $("#dg-next").hidden = true;
+      const box = $("#dg-choices"); box.innerHTML = "";
+      q.choices.forEach(c => {
+        const b = document.createElement("button");
+        b.className = "dg-choice"; b.textContent = c;
+        b.onclick = () => answer(b, c);
+        box.appendChild(b);
+      });
+      renderStats();
+      renderStudyBar();
+    }
+    function showExplain() {
+      // 回答後はプレイヤーが解説表示に切り替わる（意味・例文・和訳・TIP全文）
+      $("#dg-word").hidden = true;
+      $("#dg-adhint").hidden = true;
+      const ex = $("#dg-explain"); ex.hidden = false;
+      $("#dg-ex-word").textContent = q.en;
+      $("#dg-ex-mean").textContent = q.ja;
+      $("#dg-ex-en").textContent = q.exEn || "";
+      $("#dg-ex-ja").textContent = q.exJa || "";
+      const tipBtn = $("#dg-ex-tip");
+      tipBtn.querySelector(".dg-tip-label").textContent = q.tip || "";
+      tipBtn.style.display = q.tip ? "" : "none";
+    }
+    function answer(btn, c) {
+      if (locked) return; locked = true; answered = true;
+      if (c === q.ja) {
+        btn.classList.add("ok", "pop"); correct++;
+        DG.state.todayCount += 1;
+        // ポイントは初回正解のみ。再出題での正解と練習モードは0pt
+        if (!practice && !q.fromReview) {
+          DG.state.points += 10; DG.state.todayPoints += 10;
+          const f = document.createElement("span"); f.className = "dg-float"; f.textContent = "+10pt";
+          btn.appendChild(f); setTimeout(() => f.remove(), 950);
+        }
+        DG.state.review = DG.state.review.filter(x => x !== q.en);
+        setGuard("correct");
+        const w = $("#dg-word"); w.classList.add("dg-bounce"); setTimeout(() => w.classList.remove("dg-bounce"), 500);
+        $("#dg-feedback").textContent = "正解！";
+        showExplain();
+        DG.store.save(); renderStats(); renderStudyBar();
+        // 正解時はボタンなしで自動で次へ（最終問題なら合格へ）
+        advanceTimer = setTimeout(() => {
+          locked = false;
+          if (correct >= need()) return ready();
+          q = DG.nextQuestion(); render();
+        }, 1500);
+      } else {
+        btn.classList.add("ng"); setGuard("wrong");
+        [...document.querySelectorAll(".dg-choice")].find(x => x.textContent === q.ja).classList.add("ok");
+        if (!DG.state.review.includes(q.en)) DG.state.review.push(q.en);
+        $("#dg-feedback").textContent = `不正解… 正解は「${q.ja}」`;
+        showExplain();
+        DG.store.save(); renderStats(); renderStudyBar();
+        // 不正解時のみ「次へ」ボタンで進む（解説を読む時間を確保する）
+        const nx = $("#dg-next"); nx.hidden = false;
+        nx.onclick = () => { locked = false; q = DG.nextQuestion(); render(); };
+      }
+    }
+    function ready() {
+      passed = true;
+      $("#dg-bar i").style.width = "100%";
+      renderStats();
+      setGuard("pass");
+      // プレイヤーは合格表示に
+      $("#dg-explain").hidden = true;
+      const w = $("#dg-word"); w.hidden = false; fitWord(w, "合格！");
+      const hint = $("#dg-adhint"); hint.hidden = false;
+      hint.textContent = practice ? "練習モード合格！そのままYouTubeを開けます" : "ゲートが開きました";
+      $("#dg-count").textContent = `正解 ${correct}/${need()}`;
+      $("#dg-skipnote").textContent = "";
+      const s = $("#dg-skip");
+      s.hidden = false; s.textContent = "広告をスキップ ▶";
+      s.onclick = () => {
+        if (DG.state.lastDate !== DG.today()) {
+          const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+          DG.state.streak = DG.state.lastDate === y ? DG.state.streak + 1 : 1;
+          DG.state.lastDate = DG.today();
+          DG.store.save();
+          renderStats();
+        }
+        // ショートカットB「dg-pass」: 合格時刻を保存してからYouTubeを開く
+        location.href = "shortcuts://run-shortcut?name=dg-pass";
+      };
+      // 合格後の再挑戦はポイントなしの練習モード
+      const p = $("#dg-practice"); p.hidden = false;
+      p.onclick = () => DG.restart(true);
+    }
+    DG.restart = (asPractice) => {
+      if (advanceTimer) { clearTimeout(advanceTimer); advanceTimer = null; }
+      practice = !!asPractice; passed = false;
+      correct = 0; locked = false;
+      $("#dg-skip").hidden = true;
+      $("#dg-practice").hidden = true;
+      q = DG.nextQuestion(); render();
+    };
+    // TIP拡大ポップアップ（アイコンなし）。回答前は伏せ版、回答後は全文
+    function openTip() {
+      const tip = currentTip();
+      if (!tip) return;
+      $("#dg-tip-word").textContent = q.en;
+      $("#dg-tip-text").textContent = tip;
+      $("#dg-tip-modal").hidden = false;
+    }
+    $("#dg-sb-tip").onclick = openTip;
+    $("#dg-ex-tip").onclick = openTip;
+    $("#dg-tip-close").onclick = () => { $("#dg-tip-modal").hidden = true; };
+    $("#dg-tip-modal").addEventListener("click", (e) => {
+      if (e.target.id === "dg-tip-modal") e.currentTarget.hidden = true;
+    });
+    render();
+  };
+
+  // ---- 起動 ----
+  DG.init = async () => {
+    DG.loadSettings();
+    DG.store.load();
+    await DG.loadWords();
+    const needSel = document.getElementById("dg-need");
+    const levelSel = document.getElementById("dg-level");
+    needSel.value = String(DG.settings.need);
+    levelSel.value = DG.settings.level;
+    needSel.onchange = () => { DG.settings.need = Number(needSel.value); DG.saveSettings(); DG.restart(); };
+    levelSel.onchange = () => { DG.settings.level = levelSel.value === "all" ? "all" : Number(levelSel.value); DG.saveSettings(); DG.restart(); };
+    DG.start();
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", DG.init);
+  } else {
+    DG.init();
+  }
+})();

@@ -1,0 +1,205 @@
+/* ドパガキ門番 Webアプリ版の見た目。
+   捨てHTMLで確定したデザイン: DotGothic16＋レトロゲーム風（太枠＋ハードシャドウの
+   ウィンドウ風パネル、押すと沈む立体ボタン、小さめの角丸）＋門番キャラ。
+   スマホ（iPhone）でそのまま開く、スクロールなし1画面構成。 */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: #0d0d14; color: #fff;
+  font-family: "DotGothic16", "Hiragino Sans", "Yu Gothic", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+#dg-page {
+  max-width: 520px; margin: 0 auto; padding: 10px 12px;
+  height: 100dvh; display: flex; flex-direction: column; gap: 10px;
+  overflow: hidden;
+}
+header { display: flex; align-items: center; gap: 6px; flex: none; flex-wrap: nowrap; }
+#dg-badge {
+  display: inline-block; background: #ffcc00; color: #000;
+  font-size: 12px; padding: 3px 8px; border: 2px solid #000; border-radius: 4px;
+  box-shadow: 2px 2px 0 #000; white-space: nowrap; flex: none;
+}
+#dg-title { font-size: 17px; white-space: nowrap; flex: none; }
+/* ポイント・連続日数はタイトルの右に左寄せで少し大きめに。右端は設定（歯車） */
+#dg-stats { font-size: 15px; color: #eee; white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 10px; }
+.dg-stat { display: inline-flex; align-items: center; gap: 3px; }
+/* ヘッダーのドット絵アイコン（スター・炎） */
+.dg-stat-ico { width: 20px; height: 20px; image-rendering: pixelated; display: block; }
+.dg-flame-ico { width: auto; height: 22px; }
+
+/* 設定はヘッダー行の右端。歯車は枠なしでアイコンだけ表示し、パネルは下に展開する */
+#dg-settings { position: relative; margin-left: auto; flex: none; }
+#dg-settings summary {
+  list-style: none; cursor: pointer; display: inline-flex; align-items: center;
+  background: none; border: none; box-shadow: none; padding: 2px;
+}
+#dg-settings summary::-webkit-details-marker { display: none; }
+#dg-settings summary:active { opacity: .65; }
+.dg-gear { width: 26px; height: 26px; display: block; image-rendering: pixelated; }
+.dg-settings-panel {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 40;
+  width: min(320px, calc(100vw - 24px));
+  background: #1d1d2b; border: 3px solid #000; border-radius: 6px;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, .55);
+  padding: 12px 14px; font-size: 13px; color: #ccc;
+}
+#dg-settings label { display: block; margin: 0 0 10px; }
+#dg-settings select {
+  margin-left: 6px; background: #26263a; color: #fff; border: 2px solid #000;
+  border-radius: 4px; padding: 6px 8px; font-size: 14px; font-family: inherit;
+  box-shadow: 2px 2px 0 #000;
+}
+#dg-note { font-size: 11px; color: #888; line-height: 1.7; margin: 10px 0 0; }
+
+#dg-gate { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+
+/* ---- プレイヤー（広告面） ---- */
+#dg-player {
+  position: relative; flex: none;
+  background: #191925; border: 3px solid #000; border-radius: 6px;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, .55);
+  padding: 10px 12px 26px; overflow: hidden;
+}
+.dg-player-main { display: flex; align-items: center; gap: 8px; }
+.dg-ad-content { flex: 1; min-width: 0; }
+#dg-word {
+  font-size: 40px; text-align: center; letter-spacing: .12em; line-height: 1.15;
+  word-break: normal; overflow-wrap: break-word;
+}
+#dg-word.dg-bounce { animation: dg-bounce .45s; }
+@keyframes dg-bounce { 35% { transform: scale(1.1) translateY(-4px); } }
+#dg-adhint {
+  text-align: center; color: #c9c9d6; font-size: 14px; line-height: 1.6; margin-top: 8px;
+}
+/* 回答後の解説表示 */
+#dg-explain { font-size: 14px; line-height: 1.65; }
+.dg-ex-row { font-size: 17px; margin-bottom: 4px; }
+#dg-ex-en, #dg-ex-ja { color: #d7d7e2; }
+#dg-ex-tip {
+  display: flex; align-items: flex-start; gap: 5px; margin-top: 8px; padding: 0;
+  background: none; border: none;
+  color: #ffcc00; font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+  text-decoration: underline dotted;
+}
+/* TIPの電球アイコン（学習バー・解説共通） */
+.dg-tip-ico { width: 18px; height: 18px; flex: none; image-rendering: pixelated; }
+#dg-ex-tip .dg-tip-ico { margin-top: 2px; }
+.dg-tip-label { min-width: 0; }
+/* 門番キャラ: 大きめ＋ゆっくり揺れる */
+#dg-guard {
+  width: clamp(104px, 30vw, 144px); height: auto; flex: none;
+  image-rendering: pixelated;
+  animation: dg-guard-float 3s ease-in-out infinite;
+}
+@keyframes dg-guard-float {
+  0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+  50% { transform: translateY(-6px) rotate(1.2deg); }
+}
+/* スキップまわり: プレイヤー右下・再生バーの直上 */
+#dg-skipzone {
+  position: absolute; right: 10px; bottom: 12px;
+  display: flex; align-items: center;
+}
+#dg-skipnote { font-size: 12px; color: #ddd; text-shadow: 1px 1px 0 #000; }
+#dg-skip {
+  background: #fff; color: #000; border: 3px solid #000; border-radius: 6px;
+  padding: 9px 14px; font-family: inherit; font-size: 14px; cursor: pointer;
+  box-shadow: 4px 4px 0 #000;
+}
+#dg-skip:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
+/* 再生バー（正解の進み具合） */
+#dg-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: #33333f;
+}
+#dg-bar i { display: block; height: 100%; width: 0; background: #ff0033; transition: width .3s; }
+
+/* ---- 学習バー ---- */
+#dg-studybar {
+  flex: none; display: flex; align-items: center; gap: 10px;
+  background: #26263a; border: 3px solid #000; border-radius: 6px;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, .55);
+  padding: 8px 10px; font-size: 13px; min-height: 48px;
+}
+#dg-sb-level {
+  flex: none; background: #ffcc00; color: #000; padding: 2px 8px;
+  border: 2px solid #000; border-radius: 4px; font-size: 12px;
+}
+#dg-sb-tip {
+  flex: 1; min-width: 0; background: none; border: none; color: #ffe98a;
+  font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+  display: flex; align-items: center; gap: 5px; padding: 4px 0;
+}
+#dg-sb-tip .dg-tip-label {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#dg-sb-tip:disabled { color: #888; cursor: default; }
+#dg-sb-tip:disabled .dg-tip-ico { opacity: .4; }
+#dg-sb-today { flex: none; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #ddd; }
+#dg-sb-track {
+  display: inline-block; width: 60px; height: 8px; background: #101018;
+  border: 2px solid #000; border-radius: 4px; overflow: hidden;
+}
+#dg-sb-track i { display: block; height: 100%; width: 0; background: #2fd35f; transition: width .3s; }
+
+/* ---- クイズ ---- */
+#dg-quiz {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  background: #1d1d2b; border: 3px solid #000; border-radius: 6px;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, .55);
+  padding: 14px 14px 16px;
+}
+#dg-count { font-size: 14px; color: #ffcc00; }
+#dg-hint { color: #aaa; font-size: 13px; margin: 4px 0 12px; }
+#dg-choices { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; flex: 1; min-height: 0; }
+.dg-choice {
+  background: #2c2c44; color: #fff; border: 3px solid #000; border-radius: 6px;
+  padding: 12px 8px; font-family: inherit; font-size: 17px; cursor: pointer;
+  min-height: 52px; position: relative; box-shadow: 4px 4px 0 #000;
+}
+.dg-choice:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
+.dg-choice.ok { background: #1e7a3c; }
+.dg-choice.ng { background: #8a2020; animation: dg-shake .3s; }
+.dg-choice.pop { animation: dg-pop .35s; }
+@keyframes dg-pop { 40% { transform: scale(1.08); } }
+@keyframes dg-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.dg-float {
+  position: absolute; left: 50%; top: -4px; transform: translateX(-50%);
+  color: #2fd35f; font-size: 15px; pointer-events: none;
+  animation: dg-float .9s ease-out forwards;
+}
+@keyframes dg-float { to { transform: translate(-50%, -30px); opacity: 0; } }
+#dg-feedback { min-height: 24px; margin-top: 12px; font-size: 15px; color: #ffe98a; }
+#dg-next, #dg-practice {
+  align-self: flex-end; margin-top: 6px;
+  background: #ffcc00; color: #000; border: 3px solid #000; border-radius: 6px;
+  padding: 10px 22px; font-family: inherit; font-size: 15px; cursor: pointer;
+  box-shadow: 4px 4px 0 #000; min-height: 48px;
+}
+#dg-practice { background: #2c2c44; color: #fff; align-self: stretch; }
+#dg-next:active, #dg-practice:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
+
+/* ---- TIP拡大ポップアップ ---- */
+#dg-tip-modal {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, .72);
+  display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+}
+#dg-tip-modal[hidden] { display: none; }
+.dg-tip-box {
+  background: #26263a; border: 3px solid #000; border-radius: 6px;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, .6);
+  padding: 20px; max-width: 420px; width: 100%;
+}
+#dg-tip-word { font-size: 22px; letter-spacing: .1em; margin-bottom: 8px; }
+#dg-tip-text { font-size: 16px; line-height: 1.8; color: #ffe98a; margin: 0 0 16px; }
+#dg-tip-close {
+  background: #ffcc00; color: #000; border: 3px solid #000; border-radius: 6px;
+  padding: 9px 20px; font-family: inherit; font-size: 14px; cursor: pointer;
+  box-shadow: 3px 3px 0 #000; min-height: 44px;
+}
+#dg-tip-close:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+
+@media (prefers-reduced-motion: reduce) {
+  #dg-guard { animation: none; }
+  * { transition: none !important; }
+}
