@@ -14,19 +14,19 @@ body {
   height: 100dvh; display: flex; flex-direction: column; gap: 10px;
   overflow: hidden;
 }
-header { display: flex; align-items: center; gap: 6px; flex: none; flex-wrap: nowrap; }
+header { display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: nowrap; }
 #dg-badge {
   display: inline-block; background: #ffcc00; color: #000;
-  font-size: 12px; padding: 3px 8px; border: 2px solid #000; border-radius: 4px;
+  font-size: 12px; padding: 3px 6px; border: 2px solid #000; border-radius: 4px;
   box-shadow: 2px 2px 0 #000; white-space: nowrap; flex: none;
 }
-#dg-title { font-size: 17px; white-space: nowrap; flex: none; }
+#dg-title { font-size: 16px; white-space: nowrap; flex: none; }
 /* ポイント・連続日数はタイトルの右に左寄せで少し大きめに。右端は設定（歯車） */
-#dg-stats { font-size: 15px; color: #eee; white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 10px; }
+#dg-stats { font-size: 14px; color: #eee; white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 7px; }
 .dg-stat { display: inline-flex; align-items: center; gap: 3px; }
 /* ヘッダーのドット絵アイコン（スター・炎） */
-.dg-stat-ico { width: 20px; height: 20px; image-rendering: pixelated; display: block; }
-.dg-flame-ico { width: auto; height: 22px; }
+.dg-stat-ico { width: 18px; height: 18px; image-rendering: pixelated; display: block; }
+.dg-flame-ico { width: auto; height: 20px; }
 
 /* 設定はヘッダー行の右端。歯車は枠なしでアイコンだけ表示し、パネルは下に展開する */
 #dg-settings { position: relative; margin-left: auto; flex: none; }
@@ -202,4 +202,111 @@ header { display: flex; align-items: center; gap: 6px; flex: none; flex-wrap: no
 @media (prefers-reduced-motion: reduce) {
   #dg-guard { animation: none; }
   * { transition: none !important; }
+}
+
+/* ---- ホームへの導線（ゲートのヘッダー右側、歯車の左） ---- */
+#dg-home-link {
+  margin-left: auto; flex: none; display: inline-flex; align-items: center; padding: 0;
+}
+#dg-home-link:active { opacity: .65; }
+#dg-home-link + #dg-settings { margin-left: 2px; }
+.dg-home-ico { width: 24px; height: 24px; display: block; image-rendering: pixelated; }
+
+/* ---- ホーム画面（home.html） ---- */
+/* ホームはスクロールあり（ゲートの1画面固定とは別） */
+#dg-page.dg-home-page { height: auto; min-height: 100dvh; overflow: visible; }
+#dg-home-guard {
+  width: 42px; height: 42px; flex: none; image-rendering: pixelated;
+  animation: dg-guard-float 3s ease-in-out infinite;
+}
+#dg-home { display: flex; flex-direction: column; gap: 12px; padding-bottom: 16px; }
+.dg-card {
+  background: #1d1d2b; border: 3px solid #000; border-radius: 6px;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, .55);
+  padding: 14px;
+}
+.dg-card-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  margin-bottom: 10px;
+}
+.dg-card-title { font-size: 15px; color: #ffcc00; }
+#dg-home-today-text, #dg-week-total { font-size: 14px; color: #eee; white-space: nowrap; }
+#dg-home-track {
+  height: 14px; background: #101018; border: 2px solid #000; border-radius: 4px; overflow: hidden;
+}
+#dg-home-track i {
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, #ffcc00, #ff8a00);
+  transition: width .3s;
+}
+#dg-home-today-sub { font-size: 13px; color: #bbb; margin-top: 8px; }
+
+/* 主アクション */
+#dg-home-start {
+  display: block; text-align: center; text-decoration: none;
+  background: #ffcc00; color: #000; border: 3px solid #000; border-radius: 6px;
+  padding: 16px; font-size: 19px; box-shadow: 5px 5px 0 #000;
+}
+#dg-home-start:active { transform: translate(2px, 2px); box-shadow: 3px 3px 0 #000; }
+
+/* 今週の学習グラフ */
+#dg-week-chart {
+  position: relative; display: flex; gap: 6px; height: 150px;
+  background: #14141f; border: 2px solid #000; border-radius: 6px;
+  padding: 8px 8px 0;
+}
+.dg-week-col {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  min-width: 0;
+}
+.dg-week-val { height: 20px; font-size: 13px; color: #eee; line-height: 20px; }
+.dg-week-barwrap {
+  flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center;
+  border-bottom: 2px solid #33333f;
+}
+.dg-week-bar {
+  width: min(28px, 80%); min-height: 0; background: #2c2c44;
+  border: 2px solid #000; border-bottom: none; border-radius: 3px 3px 0 0;
+}
+.dg-week-col.dg-today .dg-week-bar { background: #ff8a00; }
+.dg-week-col.dg-today .dg-week-val { color: #ffcc00; }
+.dg-week-col.dg-future .dg-week-bar { background: transparent; border-color: transparent; }
+.dg-week-label {
+  height: 20px; font-size: 12px; color: #aaa; line-height: 20px;
+  display: flex; align-items: center; gap: 3px; white-space: nowrap;
+}
+.dg-week-col.dg-today .dg-week-label { color: #ffcc00; }
+.dg-week-col.dg-future .dg-week-label { color: #555; }
+.dg-week-todaytag {
+  background: #ff8a00; color: #000; font-size: 10px; line-height: 1;
+  padding: 2px 4px; border: 2px solid #000; border-radius: 3px;
+}
+#dg-week-avg {
+  position: absolute; left: 8px; right: 8px; height: 0;
+  border-top: 2px dashed #ffcc00; pointer-events: none; z-index: 2;
+}
+#dg-week-avg span {
+  position: absolute; right: 0; top: -16px; font-size: 10px; color: #ffcc00;
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* プラットフォーム一覧 */
+.dg-platform {
+  display: flex; align-items: center; gap: 10px;
+  background: #26263a; border: 3px solid #000; border-radius: 6px;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, .55);
+  padding: 12px; margin-top: 10px; color: #fff; text-decoration: none;
+}
+a.dg-platform:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 rgba(0, 0, 0, .55); }
+.dg-platform-name { font-size: 16px; }
+.dg-platform-sub { font-size: 12px; color: #aaa; }
+.dg-platform-badge {
+  margin-left: auto; flex: none; font-size: 12px; padding: 3px 8px;
+  border: 2px solid #000; border-radius: 4px; background: #3a3a52; color: #bbb;
+}
+.dg-platform-badge.dg-on { background: #2fd35f; color: #000; }
+.dg-platform.dg-soon { opacity: .55; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  #dg-home-guard { animation: none; }
 }

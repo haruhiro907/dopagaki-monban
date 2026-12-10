@@ -111,7 +111,16 @@
   };
 
   // ---- 記録（拡張版と同じ形: dgキー） ----
-  DG.state = { points: 0, streak: 0, lastDate: "", review: [], todayPoints: 0, pointsDate: "", todayCount: 0 };
+  // daily は日次記録（"YYYY-MM-DD" → その日の正解数）。ホーム画面の週間グラフ用。
+  DG.state = { points: 0, streak: 0, lastDate: "", review: [], todayPoints: 0, pointsDate: "", todayCount: 0, daily: {} };
+  // 日付の区切りは04:00（チーム決定。拡張版の dayKey と同じ考え方）。
+  // 連続日数・今日のカウント・日次記録で日付の定義を揃えるため、ここに一本化する。
+  DG.dayKey = (d) => {
+    const t = new Date((d || new Date()).getTime() - 4 * 3600e3);
+    const p = n => String(n).padStart(2, "0");
+    return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
+  };
+  DG.today = () => DG.dayKey();
   DG.store = {
     load() {
       try {
@@ -124,13 +133,20 @@
         if (typeof s.todayPoints === "number") DG.state.todayPoints = s.todayPoints;
         if (typeof s.pointsDate === "string") DG.state.pointsDate = s.pointsDate;
         if (typeof s.todayCount === "number") DG.state.todayCount = s.todayCount;
+        if (s.daily && typeof s.daily === "object" && !Array.isArray(s.daily)) {
+          // 数値のエントリだけ残し、古すぎる記録（60日より前）は落とす
+          const limit = DG.dayKey(new Date(Date.now() - 60 * 864e5));
+          DG.state.daily = {};
+          Object.keys(s.daily).forEach(k => {
+            if (k >= limit && typeof s.daily[k] === "number") DG.state.daily[k] = s.daily[k];
+          });
+        }
       } catch (e) {}
     },
     save() {
       try { localStorage.setItem("dg", JSON.stringify(DG.state)); } catch (e) {}
     }
   };
-  DG.today = () => new Date().toISOString().slice(0, 10);
 
   // ---- ヒントの伏せ字化 ----
   // 例文ヒント: 例文中の出題単語（活用形含む）を ＿＿＿ に置き換える。
@@ -256,6 +272,9 @@
       if (c === q.ja) {
         btn.classList.add("ok", "pop"); correct++;
         DG.state.todayCount += 1;
+        // 日次記録（ホーム画面の週間グラフ用）。練習モードの正解も学習量として数える
+        const dk = DG.today();
+        DG.state.daily[dk] = (DG.state.daily[dk] || 0) + 1;
         // ポイントは初回正解のみ。再出題での正解と練習モードは0pt
         if (!practice && !q.fromReview) {
           DG.state.points += 10; DG.state.todayPoints += 10;
@@ -302,7 +321,7 @@
       s.hidden = false; s.textContent = "広告をスキップ ▶";
       s.onclick = () => {
         if (DG.state.lastDate !== DG.today()) {
-          const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+          const y = DG.dayKey(new Date(Date.now() - 864e5));
           DG.state.streak = DG.state.lastDate === y ? DG.state.streak + 1 : 1;
           DG.state.lastDate = DG.today();
           DG.store.save();

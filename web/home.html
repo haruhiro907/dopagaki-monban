@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ドパガキ門番 — ホーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="dg-page" class="dg-home-page">
+  <header>
+    <img id="dg-home-guard" src="assets/monban-icon.png" alt="門番">
+    <span id="dg-title">ドパガキ門番</span>
+    <span id="dg-stats"><span class="dg-stat"><img class="dg-stat-ico" src="assets/icon-star.png" alt="ポイント"><span id="dg-points">0pt</span></span><span class="dg-stat"><img class="dg-stat-ico dg-flame-ico" src="assets/flame.png" alt="連続日数"><span id="dg-streak">0日連続</span></span></span>
+    <details id="dg-settings">
+      <summary title="設定（問題数・難易度）" aria-label="設定（問題数・難易度）"><img class="dg-gear" src="assets/icon-gear.png" alt="設定"></summary>
+      <div class="dg-settings-panel">
+        <label>問題数
+          <select id="dg-need">
+            <option value="1">1問</option>
+            <option value="2">2問</option>
+            <option value="3" selected>3問</option>
+            <option value="4">4問</option>
+            <option value="5">5問</option>
+          </select>
+        </label>
+        <label>難易度（対象年齢）
+          <select id="dg-level">
+            <option value="all" selected>全部</option>
+            <option value="1">レベル1（小学生）</option>
+            <option value="3">レベル3（中学生）</option>
+            <option value="5">レベル5（高校生）</option>
+          </select>
+        </label>
+        <p id="dg-note">設定はゲート画面と共通です。次にクイズを開いたときから反映されます。</p>
+      </div>
+    </details>
+  </header>
+
+  <main id="dg-home">
+    <!-- 今日の進捗 -->
+    <section class="dg-card">
+      <div class="dg-card-head">
+        <span class="dg-card-title">今日の学習</span>
+        <span id="dg-home-today-text">今日 0/20問</span>
+      </div>
+      <div id="dg-home-track"><i></i></div>
+      <div id="dg-home-today-sub"></div>
+    </section>
+
+    <!-- 主アクション -->
+    <a id="dg-home-start" href="index.html">クイズに挑戦 ▶</a>
+
+    <!-- 今週の学習グラフ -->
+    <section class="dg-card">
+      <div class="dg-card-head">
+        <span class="dg-card-title">今週の学習</span>
+        <span id="dg-week-total"></span>
+      </div>
+      <div id="dg-week-chart">
+        <div id="dg-week-avg" hidden><span>平均</span></div>
+        <!-- 曜日ごとの棒は home.js が生成する -->
+      </div>
+    </section>
+
+    <!-- プラットフォーム一覧 -->
+    <section class="dg-card">
+      <div class="dg-card-head">
+        <span class="dg-card-title">門番の持ち場</span>
+      </div>
+      <a class="dg-platform" href="index.html">
+        <span class="dg-platform-name">YouTube</span>
+        <span class="dg-platform-sub">英単語クイズ</span>
+        <span class="dg-platform-badge dg-on">有効</span>
+      </a>
+      <div class="dg-platform dg-soon" aria-disabled="true">
+        <span class="dg-platform-name">Instagram</span>
+        <span class="dg-platform-sub">数学クイズ</span>
+        <span class="dg-platform-badge">準備中</span>
+      </div>
+      <div class="dg-platform dg-soon" aria-disabled="true">
+        <span class="dg-platform-name">TikTok</span>
+        <span class="dg-platform-sub">理科・社会クイズ</span>
+        <span class="dg-platform-badge">準備中</span>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="home.js"></script>
+</body>
+</html>
