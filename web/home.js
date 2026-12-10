@@ -1,10 +1,11 @@
-// ドパガキ門番 ホーム画面（MVP）
+// ドパガキ門番 ホーム画面（B+D案: キャラ主役＋持ち場カード）
 // ゲート（index.html / gate.js）と同じ localStorage を読む:
 //   "dg"          … ポイント・連続日数・日次記録（daily）など
 //   "dg-settings" … 問題数・難易度（ここで変えた設定はゲート側にも反映される）
 // ホーム側で書き換えるのは設定だけ。記録（dg）は読むだけにして壊さない。
 (function () {
   const DAILY_QUESTIONS = 20; // 「今日 ○/20問」の分母（gate.js と同じ）
+  const CHART_PLOT = 64; // 週間グラフの棒エリアの高さ（px）
 
   // 日付の区切りは04:00（gate.js の DG.dayKey と同じ定義）
   function dayKey(d) {
@@ -51,19 +52,40 @@
 
   const $ = s => document.querySelector(s);
 
-  // ---- ヘッダー ----
-  $("#dg-points").textContent = `${state.points}pt`;
-  $("#dg-streak").textContent = `${state.streak}日連続`;
+  // ---- ポイント・連続記録（大きく表示） ----
+  $("#dg-points-num").textContent = String(state.points);
+  $("#dg-streak-num").textContent = String(state.streak);
+  // 炎はGIFで燃える。動きを減らす設定の人には静止画にする
+  const reducedMotion = typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("#dg-home-flame").src = reducedMotion ? "assets/flame.png" : "assets/flame.gif";
 
   // ---- 今日の進捗 ----
-  $("#dg-home-today-text").textContent = `今日 ${todayCount}/${DAILY_QUESTIONS}問`;
+  $("#dg-home-today-text").textContent = `${todayCount}/${DAILY_QUESTIONS}問`;
   $("#dg-home-track i").style.width = Math.min(todayCount / DAILY_QUESTIONS * 100, 100) + "%";
-  $("#dg-home-today-sub").textContent =
-    todayCount >= DAILY_QUESTIONS ? "今日の目標クリア！すごい！"
-    : todayCount > 0 ? `あと${DAILY_QUESTIONS - todayCount}問で今日の目標クリア`
-    : "まだ今日のクイズをしていないよ";
+
+  // ---- 門番のセリフ（タップで切り替わる。数字は実データ） ----
+  const remaining = DAILY_QUESTIONS - todayCount;
+  const messages = [
+    remaining > 0 ? `あと${remaining}問で<br>今日の目標だ！` : "今日の目標クリアだ！<br>よくやった！",
+    state.streak > 0 ? `連続${state.streak}日、<br>いい調子だ！` : "今日から連続記録を<br>始めるぞ！",
+    "YouTubeを開く前に、<br>まず3問だ",
+    "間違えた単語は<br>あとでまた出るぞ",
+    todayCount > 0 ? `今日はもう<br>${todayCount}問やったな` : "今日はまだ<br>0問だぞ"
+  ];
+  const bubble = $("#dg-home-bubble");
+  let msgIndex = 0;
+  bubble.innerHTML = messages[0];
+  $("#dg-home-guard-btn").addEventListener("click", () => {
+    msgIndex = (msgIndex + 1) % messages.length;
+    bubble.innerHTML = messages[msgIndex];
+    bubble.classList.remove("dg-pop");
+    void bubble.offsetWidth; // アニメーションを再生し直す
+    bubble.classList.add("dg-pop");
+  });
 
   // ---- 今週の学習グラフ（月曜はじまり） ----
+  // 曜日の真上に棒を立て、数値は棒の直上。今日は橙色のみ（タグなし）、未来の曜日は棒なし。
   const dow = keyToDate(today).getDay(); // 0=日 … 6=土
   const monday = addDays(today, -((dow + 6) % 7));
   const labels = ["月", "火", "水", "木", "金", "土", "日"];
@@ -78,7 +100,7 @@
   const avg = elapsed.length ? weekTotal / elapsed.length : 0;
   const scale = Math.max(DAILY_QUESTIONS, ...elapsed.map(d => d.value), 1);
 
-  $("#dg-week-total").textContent = `合計 ${weekTotal}問`;
+  $("#dg-week-total").textContent = `今週 ${weekTotal}問`;
   const chart = $("#dg-week-chart");
   days.forEach(d => {
     const col = document.createElement("div");
@@ -86,24 +108,14 @@
     const val = document.createElement("div");
     val.className = "dg-week-val";
     val.textContent = d.future ? "" : String(d.value);
-    const barWrap = document.createElement("div");
-    barWrap.className = "dg-week-barwrap";
     const bar = document.createElement("div");
     bar.className = "dg-week-bar";
-    // 0問の日も小さな棒で見せる（未来の曜日は棒なし）
-    bar.style.height = d.future ? "0%" : Math.max(d.value / scale * 100, 3) + "%";
-    barWrap.appendChild(bar);
+    bar.style.height = (d.future || d.value === 0 ? 0 : d.value / scale * CHART_PLOT) + "px";
     const lab = document.createElement("div");
     lab.className = "dg-week-label";
     lab.textContent = d.label;
-    if (d.isToday) {
-      const tag = document.createElement("span");
-      tag.className = "dg-week-todaytag";
-      tag.textContent = "今日";
-      lab.appendChild(tag);
-    }
     col.appendChild(val);
-    col.appendChild(barWrap);
+    col.appendChild(bar);
     col.appendChild(lab);
     chart.appendChild(col);
   });
@@ -111,8 +123,9 @@
   if (weekTotal > 0) {
     const line = $("#dg-week-avg");
     line.hidden = false;
-    // 棒エリア（全体から上padding8px・数値20px・曜日ラベル20pxを除いた部分）に対する位置
-    line.style.bottom = `calc(20px + (100% - 48px) * ${avg / scale})`;
+    // 軸線は下から28px（曜日ラベル22px＋下padding6px）の位置にある
+    line.style.bottom = (28 + avg / scale * CHART_PLOT) + "px";
+    line.querySelector("span").textContent = `平均${parseFloat((Math.round(avg * 10) / 10).toFixed(1))}問`;
   }
 
   // ---- 設定（ゲート側と共通） ----

@@ -12,9 +12,7 @@
 <body>
 <div id="dg-page" class="dg-home-page">
   <header>
-    <img id="dg-home-guard" src="assets/monban-icon.png" alt="門番">
     <span id="dg-title">ドパガキ門番</span>
-    <span id="dg-stats"><span class="dg-stat"><img class="dg-stat-ico" src="assets/icon-star.png" alt="ポイント"><span id="dg-points">0pt</span></span><span class="dg-stat"><img class="dg-stat-ico dg-flame-ico" src="assets/flame.png" alt="連続日数"><span id="dg-streak">0日連続</span></span></span>
     <details id="dg-settings">
       <summary title="設定（問題数・難易度）" aria-label="設定（問題数・難易度）"><img class="dg-gear" src="assets/icon-gear.png" alt="設定"></summary>
       <div class="dg-settings-panel">
@@ -41,18 +39,59 @@
   </header>
 
   <main id="dg-home">
-    <!-- 今日の進捗 -->
-    <section class="dg-card">
-      <div class="dg-card-head">
-        <span class="dg-card-title">今日の学習</span>
-        <span id="dg-home-today-text">今日 0/20問</span>
+    <!-- キャラカード: 門番＋吹き出し（タップでセリフが変わる）＋今日の進捗 -->
+    <section class="dg-card dg-hero">
+      <button id="dg-home-guard-btn" type="button" aria-label="門番に話しかける" title="タップしてみて">
+        <img id="dg-home-guard" src="assets/monban-normal.png" alt="門番">
+      </button>
+      <div id="dg-home-bubble" role="status" aria-live="polite"></div>
+      <div class="dg-hero-today">
+        <div class="dg-hero-today-row"><span>今日の学習</span><span id="dg-home-today-text">0/20問</span></div>
+        <div id="dg-home-track"><i></i></div>
       </div>
-      <div id="dg-home-track"><i></i></div>
-      <div id="dg-home-today-sub"></div>
     </section>
 
-    <!-- 主アクション -->
-    <a id="dg-home-start" href="index.html">クイズに挑戦 ▶</a>
+    <!-- ポイント・連続記録（大きく表示。炎はGIFで燃える） -->
+    <div class="dg-bigstats">
+      <section class="dg-bigstat">
+        <div class="dg-bigstat-label">ポイント</div>
+        <div class="dg-bigstat-main">
+          <img class="dg-bigstat-ico" src="assets/icon-star.png" alt="">
+          <span class="dg-bigstat-num" id="dg-points-num">0</span><span class="dg-bigstat-unit">pt</span>
+        </div>
+      </section>
+      <section class="dg-bigstat">
+        <div class="dg-bigstat-label">連続記録</div>
+        <div class="dg-bigstat-main">
+          <img class="dg-bigstat-flame" id="dg-home-flame" src="assets/flame.gif" alt="">
+          <span class="dg-bigstat-num" id="dg-streak-num">0</span><span class="dg-bigstat-unit">日連続</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- 門番の持ち場: どのSNSの門番か＋担当教科 -->
+    <section class="dg-plat-big">
+      <div class="dg-plat-top">
+        <span class="dg-plat-name">YouTube</span><span class="dg-subj">英単語</span>
+        <span class="dg-plat-badge dg-on">有効</span>
+      </div>
+      <div class="dg-plat-sub">YouTubeの門番 ― 動画を開く前に3問正解でスキップ</div>
+      <a class="dg-plat-start" href="index.html">クイズに挑戦 ▶</a>
+    </section>
+    <section class="dg-plat-big dg-soon" aria-disabled="true">
+      <div class="dg-plat-top">
+        <span class="dg-plat-name">Instagram</span><span class="dg-subj">数学</span>
+        <span class="dg-plat-badge">準備中</span>
+      </div>
+      <div class="dg-plat-sub">Instagramの門番</div>
+    </section>
+    <section class="dg-plat-big dg-soon" aria-disabled="true">
+      <div class="dg-plat-top">
+        <span class="dg-plat-name">TikTok</span><span class="dg-subj">理科・社会</span>
+        <span class="dg-plat-badge">準備中</span>
+      </div>
+      <div class="dg-plat-sub">TikTokの門番</div>
+    </section>
 
     <!-- 今週の学習グラフ -->
     <section class="dg-card">
@@ -61,30 +100,8 @@
         <span id="dg-week-total"></span>
       </div>
       <div id="dg-week-chart">
-        <div id="dg-week-avg" hidden><span>平均</span></div>
+        <div id="dg-week-avg" hidden><span></span></div>
         <!-- 曜日ごとの棒は home.js が生成する -->
-      </div>
-    </section>
-
-    <!-- プラットフォーム一覧 -->
-    <section class="dg-card">
-      <div class="dg-card-head">
-        <span class="dg-card-title">門番の持ち場</span>
-      </div>
-      <a class="dg-platform" href="index.html">
-        <span class="dg-platform-name">YouTube</span>
-        <span class="dg-platform-sub">英単語クイズ</span>
-        <span class="dg-platform-badge dg-on">有効</span>
-      </a>
-      <div class="dg-platform dg-soon" aria-disabled="true">
-        <span class="dg-platform-name">Instagram</span>
-        <span class="dg-platform-sub">数学クイズ</span>
-        <span class="dg-platform-badge">準備中</span>
-      </div>
-      <div class="dg-platform dg-soon" aria-disabled="true">
-        <span class="dg-platform-name">TikTok</span>
-        <span class="dg-platform-sub">理科・社会クイズ</span>
-        <span class="dg-platform-badge">準備中</span>
       </div>
     </section>
   </main>
