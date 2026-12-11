@@ -174,8 +174,10 @@
   DG.nextQuestion = () => {
     const pool = DG.wordPool();
     let w, fromReview = false;
-    if (DG.state.review.length && Math.random() < 0.6) {
-      const en = DG.state.review[Math.floor(Math.random() * DG.state.review.length)];
+    // 復習リストには数学（"math:<id>"。Instagram版）も混ざるので、英単語ぶんだけを見る
+    const reviewWords = DG.state.review.filter(x => typeof x === "string" && !x.includes(":"));
+    if (reviewWords.length && Math.random() < 0.6) {
+      const en = reviewWords[Math.floor(Math.random() * reviewWords.length)];
       w = pool.find(x => x[0] === en);
       if (w) fromReview = true;
     }

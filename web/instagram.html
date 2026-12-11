@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ドパガキ門番 — Instagramの門</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="dg-page" class="dg-ig-page">
+  <!-- Stories風の分割バー（問題数ぶん。進み具合の演出で、時間切れ不合格はない） -->
+  <div id="dg-ig-segments" aria-label="進捗"></div>
+
+  <!-- Stories風プロフィール行 -->
+  <div class="dg-ig-profile">
+    <div class="dg-ig-avatar"><div class="dg-ig-avatar-inner"><img src="assets/monban-icon.png" alt=""></div></div>
+    <div>
+      <div class="dg-ig-name">ドパガキ門番</div>
+      <div class="dg-ig-sub">Instagramの門・数学</div>
+    </div>
+    <a id="dg-ig-close" href="home.html" title="ホームに戻る" aria-label="ホームに戻る">×</a>
+  </div>
+
+  <!-- 門番＋吹き出し＋進捗チップ -->
+  <div class="dg-ig-hero">
+    <img id="dg-ig-guard" src="assets/monban-question.png" alt="門番">
+    <div id="dg-ig-bubble" role="status" aria-live="polite"></div>
+    <div id="dg-ig-status">正解 0/3</div>
+  </div>
+
+  <!-- 問題カード（回答後は解説もここに出る） -->
+  <section class="dg-ig-question">
+    <div id="dg-ig-label">数学</div>
+    <div id="dg-ig-equation"></div>
+    <div id="dg-ig-exp" hidden></div>
+  </section>
+
+  <div id="dg-ig-choices" aria-label="選択肢"></div>
+
+  <button id="dg-ig-next" type="button" hidden>次へ</button>
+  <button id="dg-ig-pass" type="button" hidden>Instagramを開く ▶</button>
+  <button id="dg-ig-practice" type="button" hidden>練習モードでもう一回（ポイントなし）</button>
+
+  <!-- Stories風返信行: 返信欄＝ヒント、ハート＝復習、紙飛行機＝答えを見る -->
+  <div class="dg-ig-reply">
+    <button id="dg-ig-hint" type="button" aria-label="門番に返信する代わりにヒントを見る" title="タップでヒント">
+      <span>門番に返信…</span><span class="dg-ig-reply-tag">ヒント</span>
+    </button>
+    <div class="dg-ig-action-wrap">
+      <button id="dg-ig-heart" type="button" aria-label="復習リストに追加" aria-pressed="false" title="復習リストに追加">♡</button>
+      <span class="dg-ig-action-label">復習</span>
+    </div>
+    <div class="dg-ig-action-wrap">
+      <button id="dg-ig-send" type="button" aria-label="わからないので答えを見る" title="わからない（答えを見る）">➤</button>
+      <span class="dg-ig-action-label">答え</span>
+    </div>
+  </div>
+</div>
+<script src="instagram.js"></script>
+</body>
+</html>
