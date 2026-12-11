@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ドパガキ門番 — TikTokの門</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="dg-page" class="dg-tt-page">
+  <!-- TikTok風ヘッダー: 教科チップ／お気に入り・おすすめタブ／進捗 -->
+  <div class="dg-tt-head">
+    <span class="dg-tt-chip" id="dg-tt-subject">理科・社会</span>
+    <span class="dg-tt-tabs" role="tablist">
+      <button class="dg-tt-tab" id="dg-tt-tab-fav" type="button" role="tab" aria-selected="false">お気に入り<span class="dg-tt-fav-count" id="dg-tt-fav-count"></span></button>
+      <button class="dg-tt-tab active" id="dg-tt-tab-rec" type="button" role="tab" aria-selected="true">おすすめ</button>
+    </span>
+    <span class="dg-tt-prog" id="dg-tt-status">正解 0/3</span>
+  </div>
+
+  <!-- 縦スクロール（スナップ）で送る2画面: 覚える → 問題 -->
+  <div class="dg-tt-feed" id="dg-tt-feed">
+    <!-- 1画面目: 覚えるカード（問題＋答え＋解説） -->
+    <section class="dg-tt-sec dg-tt-memorize" aria-label="覚える画面">
+      <span class="dg-tt-chip dg-tt-yellow dg-tt-step">Step 1　覚える</span>
+      <img class="dg-tt-mem-char" id="dg-tt-mem-guard" src="assets/monban-question.png" alt="門番">
+      <div class="dg-tt-bubble dg-tt-mem-bubble" id="dg-tt-mem-bubble">まずこれを覚えろ。覚えたら下に送れ</div>
+      <div class="dg-tt-mem-card">
+        <p class="dg-tt-mem-unit" id="dg-tt-mem-unit"></p>
+        <p class="dg-tt-mem-q" id="dg-tt-mem-q"></p>
+        <p class="dg-tt-mem-answer">答え：<b id="dg-tt-mem-answer"></b></p>
+        <p class="dg-tt-mem-exp" id="dg-tt-mem-exp"></p>
+      </div>
+      <button class="dg-tt-mem-heart" id="dg-tt-mem-heart" type="button" aria-pressed="false" aria-label="お気に入り（復習リスト）に追加">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg><span id="dg-tt-mem-heart-label">お気に入りに入れる</span>
+      </button>
+      <button class="dg-tt-scroll-hint" id="dg-tt-scroll-btn" type="button">下にスクロールして問題へ<span class="dg-tt-chev">▼</span></button>
+    </section>
+
+    <!-- 2画面目: 問題（縦型動画UI） -->
+    <section class="dg-tt-sec dg-tt-quiz" aria-label="問題画面">
+      <div class="dg-tt-bg">
+        <div class="dg-tt-stage">
+          <div class="dg-tt-bubble dg-tt-quiz-bubble" id="dg-tt-bubble" role="status" aria-live="polite"></div>
+          <img class="dg-tt-char" id="dg-tt-guard" src="assets/monban-question.png" alt="門番">
+          <!-- 右レール: アバター＝ホーム、ハート＝復習、コメント＝ヒント、シェア＝答えを見る -->
+          <div class="dg-tt-rail">
+            <a class="dg-tt-rail-ava" href="home.html" title="ホームに戻る" aria-label="ホームに戻る"><img src="assets/monban-icon.png" alt=""></a>
+            <button class="dg-tt-rail-btn" id="dg-tt-heart" type="button" aria-pressed="false" aria-label="お気に入り（復習リスト）に追加">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg><span>復習</span>
+            </button>
+            <button class="dg-tt-rail-btn" id="dg-tt-hint" type="button" aria-label="ヒント">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.7 1.5 5.1 3.8 6.6L5 22l4.3-2.1c.9.2 1.8.3 2.7.3 5.5 0 10-3.9 10-8.7S17.5 3 12 3z"/></svg><span>ヒント</span>
+            </button>
+            <button class="dg-tt-rail-btn" id="dg-tt-answer" type="button" aria-label="わからないので答えを見る">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5.5V3l8 7-8 7v-2.6C6.5 14.4 3.8 16.4 2 20c.3-6.5 3.4-12 11-14.5z"/></svg><span>答え</span>
+            </button>
+          </div>
+        </div>
+        <div class="dg-tt-bottom">
+          <p class="dg-tt-caption"><b>ドパガキ門番</b>　<span id="dg-tt-question"></span></p>
+          <p class="dg-tt-tags" id="dg-tt-tags">#理科・社会 #門番クイズ #開く前に3問</p>
+          <div class="dg-tt-exp" id="dg-tt-exp" hidden></div>
+          <div class="dg-tt-choices" id="dg-tt-choices" aria-label="選択肢"></div>
+          <button id="dg-tt-next" type="button" hidden>次へ</button>
+          <button id="dg-tt-pass" type="button" hidden>TikTokを開く ▶</button>
+          <button id="dg-tt-practice" type="button" hidden>練習モードでもう一回（ポイントなし）</button>
+        </div>
+      </div>
+      <!-- 動画プログレスバー風の赤バー（演出のみ。時間切れ不合格はない） -->
+      <div class="dg-tt-vprog"><i id="dg-tt-vprog-bar"></i></div>
+    </section>
+  </div>
+
+  <div class="dg-tt-dots" aria-hidden="true"><i class="on" id="dg-tt-dot-1"></i><i id="dg-tt-dot-2"></i></div>
+
+  <!-- お気に入りが空のとき -->
+  <div class="dg-tt-empty" id="dg-tt-empty" hidden>
+    <svg class="dg-tt-big-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg>
+    <h3>まだお気に入りはないぞ</h3>
+    <p>ハートを付けた問題が、ここに集まる。<br>苦手な問題にハートを付けて、<br>お気に入りで復習しろ。</p>
+    <button id="dg-tt-empty-back" type="button">おすすめに戻る</button>
+  </div>
+</div>
+<script src="tiktok.js"></script>
+</body>
+</html>
