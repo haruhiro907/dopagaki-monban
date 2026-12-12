@@ -1,11 +1,16 @@
-// ドパガキ門番 Webアプリ版：保存と記録（B: 学習ロジック・データ）
+// ドパガキ門番 Webアプリ版：保存と読み込み（B: 学習ロジック・データ）
+//
+// localStorage に入るデータの形と、その保存・読み込みだけを受け持つ。
+// 記録をどう変えるか（ポイント、連続日数、ゲート記録など）は learning.js、そのルールは domain.js。
+// 保存の方法を DB などに変えるときは、このファイルを差し替える。
 //
 // localStorage に入るデータの形は、このファイルで決める。
 // 画面側（gate.js / home.js）はこの形を読んで表示する。項目を増やしたい・変えたいときは、
 // このファイルを直してチャットで共有する。
 //
-// 【読み込み順】index.html で gate.js の「後」に読み込むこと。
-//   gate.js の先頭が `window.DG = {}` で DG を作り直すため、前に置くとここで作ったものが消える。
+// 【読み込み順】gate.js → domain.js → storage.js → learning.js
+//   gate.js の先頭が `window.DG = {}` で DG を作り直すため、gate.js より前に置くとここで作ったものが消える。
+//   日付（朝4時区切り）は domain.js の DG.rules.dayKey を使う。
 //   gate.js にある DG.state / DG.store / DG.settings / DG.loadSettings / DG.saveSettings は、
 //   ここで上書きされる（こちらが正）。
 //   gate.js の DG.init は DOMContentLoaded で動くので、後に置いても起動には間に合う。
@@ -70,12 +75,8 @@
   const str = (v, d) => (typeof v === "string" ? v : d);
   const isDay = k => /^\d{4}-\d{2}-\d{2}$/.test(k);
 
-  // 1日の区切りは朝4時（チーム決定）。gate.js の DG.dayKey と同じ定義
-  const dayKey = (d) => {
-    const t = new Date((d || new Date()).getTime() - 4 * 3600e3);
-    const p = n => String(n).padStart(2, "0");
-    return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
-  };
+  // 日付のルールは domain.js（1日の区切りは朝4時）
+  const dayKey = (d) => DG.rules.dayKey(d);
   // これより前の日付の daily とログは消す
   const keepLimit = () => dayKey(new Date(Date.now() - KEEP_DAYS * 864e5));
 
@@ -246,47 +247,6 @@
   };
   DG.saveSettings = () => writeWithRoom(SETTINGS_KEY, DG.normalizeSettings(DG.settings));
 
-  // ---- ゲート1回分の記録と、単語ごとの記録（#4・#5） ----
-  // 画面側は、ゲート開始で begin、回答ごとに answer、合格で finish を呼ぶ。
-  // finish を呼ばずに終わったゲート（途中でアプリを閉じた等）は completed: false のまま残る。
-  let current = null; // 進行中のゲート（DG.logData.gates の最後の要素）
-
-  DG.log = {
-    begin(opts) {
-      const g = {
-        startedAt: now(), finishedAt: "", seconds: null, day: dayKey(),
-        practice: !!(opts && opts.practice), completed: false
-      };
-      DG.logData.gates.push(g);
-      current = g;
-      DG.store.saveLog();
-      return g;
-    },
-    // 回答1つ分。単語ごとの正解・不正解の回数を数える（"dg" に入る）
-    answer(word, correct) {
-      if (typeof word !== "string" || !word || word === "__proto__") return;
-      const w = DG.state.words[word] || (DG.state.words[word] = { correct: 0, wrong: 0, lastShownAt: "" });
-      if (correct) w.correct += 1; else w.wrong += 1;
-      w.lastShownAt = now();
-      DG.store.save();
-    },
-    finish() {
-      if (!current) return null;
-      const g = current;
-      g.finishedAt = now();
-      g.seconds = Math.round((Date.parse(g.finishedAt) - Date.parse(g.startedAt)) / 100) / 10;
-      g.completed = true;
-      current = null;
-      DG.store.saveLog();
-      return g;
-    },
-    // 異常時に素通りしたときに呼ぶ（#15）
-    error() {
-      DG.logData.errors += 1;
-      DG.store.saveLog();
-    }
-  };
-
   // ---- 書き出し・読み込み（テスターのデータ回収とバックアップ） ----
   // 形は拡張版の options.js（app / version / exportedAt / state）にそろえ、platform・log・settings を足した
   DG.exportData = () => ({
@@ -317,7 +277,6 @@
     if (!next.uid) { next.uid = DG.state.uid || newId(); next.createdAt = next.createdAt || now(); }
     DG.state = next;
     DG.logData = DG.normalizeLog(data.log);
-    current = null;
     if (!DG.store.save()) return "保存できませんでした（容量が足りない可能性があります）";
     DG.store.saveLog();
     if (isObj(data.settings)) {
