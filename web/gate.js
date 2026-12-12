@@ -226,8 +226,10 @@
     // 長い単語（population など）が途中で改行されないよう、文字数で字を小さくする
     function fitWord(el, text) {
       el.textContent = text;
-      if (text.length > 8) { el.style.fontSize = "27px"; el.style.letterSpacing = ".07em"; }
-      else if (text.length > 6) { el.style.fontSize = "33px"; el.style.letterSpacing = ".09em"; }
+      // 小さい画面（iPhone SE等）では一段小さくして1画面に収める
+      const small = window.innerHeight <= 620;
+      if (text.length > 8) { el.style.fontSize = small ? "24px" : "27px"; el.style.letterSpacing = ".07em"; }
+      else if (text.length > 6) { el.style.fontSize = small ? "28px" : "33px"; el.style.letterSpacing = ".09em"; }
       else { el.style.fontSize = ""; el.style.letterSpacing = ""; }
     }
     function render() {

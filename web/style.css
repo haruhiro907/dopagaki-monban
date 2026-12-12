@@ -726,3 +726,186 @@ header { display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: no
   .dg-tt-mem-heart.pop, .dg-tt-rail-btn.pop, .dg-tt-chev { animation: none; }
   .dg-tt-vprog i.run { animation: none; width: 62%; }
 }
+
+/* ---- 小さい画面（iPhone SE等）向けコンパクト表示 ----
+   高さが足りない端末では、余白・キャラ・文字を一段小さくして
+   「問題・選択肢・次へ」がスクロールなしで収まるようにする。
+   色・フォント・世界観は変えない。大きい画面（高さ761px以上）は従来どおり。 */
+@media (max-height: 760px) {
+  #dg-page { padding: 8px 10px; gap: 8px; }
+  #dg-gate { gap: 8px; }
+
+  /* YouTubeゲート */
+  #dg-player { padding: 8px 10px 32px; }
+  #dg-guard { width: clamp(84px, 26vw, 104px); }
+  #dg-word { font-size: 32px; }
+  #dg-adhint { font-size: 13px; line-height: 1.5; margin-top: 6px; }
+  #dg-explain { font-size: 13px; line-height: 1.55; }
+  .dg-ex-row { font-size: 15px; }
+  #dg-ex-tip { font-size: 12px; margin-top: 6px; }
+  #dg-studybar { padding: 6px 8px; min-height: 40px; font-size: 12px; }
+  #dg-quiz { padding: 10px 12px 12px; }
+  #dg-hint { margin: 2px 0 8px; }
+  #dg-choices { gap: 8px; }
+  .dg-choice { min-height: 46px; padding: 8px 6px; font-size: 16px; }
+  #dg-feedback { min-height: 20px; margin-top: 8px; font-size: 14px; }
+  #dg-next, #dg-practice { min-height: 42px; padding: 7px 20px; margin-top: 4px; font-size: 14px; }
+
+  /* Instagramゲート: 吹き出しが問題カードに被らないようヒーローに最低高さを確保 */
+  #dg-page.dg-ig-page { padding: 12px 14px; }
+  .dg-ig-profile { margin-top: 10px; }
+  .dg-ig-avatar { width: 38px; height: 38px; }
+  .dg-ig-hero { min-height: 104px; margin-top: 2px; }
+  #dg-ig-guard { width: min(190px, 54vw); }
+  #dg-ig-bubble { top: 8px; width: 142px; padding: 9px 8px; font-size: 15px; }
+  #dg-ig-status { bottom: 8px; font-size: 13px; }
+  .dg-ig-question { margin: 2px 0 10px; padding: 12px 12px 11px; }
+  #dg-ig-label { font-size: 13px; }
+  #dg-ig-equation { font-size: 40px; }
+  #dg-ig-exp { font-size: 13px; line-height: 1.55; margin-top: 8px; }
+  #dg-ig-choices { gap: 9px; }
+  .dg-ig-choice { min-height: 56px; font-size: 25px; padding: 8px 6px; }
+  #dg-ig-next, #dg-ig-pass, #dg-ig-practice { margin-top: 9px; min-height: 46px; padding: 9px; font-size: 16px; }
+  .dg-ig-reply { margin-top: 10px; }
+  #dg-ig-hint { padding: 8px 12px 8px 14px; font-size: 13px; }
+  #dg-ig-heart, #dg-ig-send { font-size: 25px; }
+
+  /* TikTokゲート: 覚える画面 */
+  .dg-tt-head { padding: 12px 12px 8px; }
+  .dg-tt-memorize { padding: 60px 18px 12px; }
+  .dg-tt-mem-char { width: 132px; max-height: 20dvh; }
+  .dg-tt-mem-bubble { font-size: 14px; padding: 7px 11px; }
+  .dg-tt-mem-card { margin-top: 10px; padding: 11px 14px; }
+  .dg-tt-mem-q { font-size: 20px; line-height: 1.45; margin-top: 6px; }
+  .dg-tt-mem-answer { font-size: 17px; margin-top: 9px; }
+  .dg-tt-mem-exp { font-size: 13px; line-height: 1.6; margin-top: 8px; }
+  .dg-tt-mem-heart { margin-top: 12px; padding: 8px 16px; font-size: 14px; }
+  .dg-tt-scroll-hint { font-size: 14px; }
+  .dg-tt-chev { font-size: 22px; }
+
+  /* TikTokゲート: 問題画面。吹き出しを通常フローに戻し、問題文・右レールと重ねない */
+  .dg-tt-bg { padding: 56px 13px 0; }
+  .dg-tt-stage {
+    flex-direction: column; align-items: center; justify-content: flex-end;
+    padding-right: 50px;
+  }
+  .dg-tt-quiz-bubble {
+    position: relative; top: auto; left: auto; align-self: flex-start;
+    max-width: 100%; font-size: 14px; padding: 7px 11px; flex: none;
+  }
+  .dg-tt-char { width: min(210px, 58vw); flex: 1 1 auto; min-height: 0; }
+  .dg-tt-rail { bottom: 2px; gap: 12px; }
+  .dg-tt-rail-ava { width: 44px; height: 44px; }
+  .dg-tt-rail-ava img { width: 38px; height: 38px; }
+  .dg-tt-rail-btn svg { width: 34px; height: 34px; }
+  .dg-tt-rail-btn span { font-size: 11px; }
+  .dg-tt-bottom { padding: 8px 2px 10px; }
+  .dg-tt-caption { font-size: 15px; line-height: 1.5; }
+  .dg-tt-tags { font-size: 12px; margin-bottom: 9px; }
+  .dg-tt-exp { font-size: 13px; line-height: 1.55; padding: 8px 11px; margin-bottom: 9px; }
+  .dg-tt-choices { gap: 10px; }
+  .dg-tt-choice { font-size: 18px; padding: 11px 6px; }
+  #dg-tt-next, #dg-tt-pass, #dg-tt-practice { margin-top: 10px; min-height: 46px; padding: 10px; font-size: 16px; }
+
+  /* ホーム */
+  #dg-home-guard { width: 104px; }
+  #dg-home-bubble { width: 140px; font-size: 14px; top: 10px; right: 10px; padding: 8px 6px; }
+  .dg-plat-banner img { height: 112px; }
+  .dg-bigstat-num { font-size: 29px; }
+  .dg-bigstat-ico { width: 30px; height: 30px; }
+  .dg-bigstat-flame { height: 36px; }
+  #dg-week-chart { height: 112px; }
+}
+
+/* さらに低い画面（Safariのツールバー表示時など）: もう一段詰める */
+@media (max-height: 620px) {
+  #dg-title { font-size: 15px; }
+  #dg-stats { font-size: 13px; }
+  .dg-gear { width: 22px; height: 22px; }
+
+  /* YouTubeゲート */
+  #dg-player { padding: 7px 9px 30px; }
+  #dg-guard { width: 74px; }
+  #dg-word { font-size: 27px; }
+  #dg-adhint { font-size: 12px; }
+  #dg-explain { font-size: 12px; line-height: 1.5; max-height: 36dvh; overflow-y: auto; }
+  .dg-ex-row { font-size: 14px; }
+  #dg-skipnote { font-size: 11px; }
+  #dg-studybar { min-height: 34px; padding: 4px 8px; }
+  #dg-quiz { padding: 8px 10px 10px; }
+  #dg-count { font-size: 13px; }
+  #dg-hint { font-size: 12px; margin-bottom: 6px; }
+  .dg-choice { min-height: 40px; font-size: 15px; }
+  #dg-feedback { min-height: 17px; margin-top: 6px; font-size: 13px; }
+  #dg-next, #dg-practice { min-height: 38px; }
+
+  /* Instagramゲート */
+  #dg-page.dg-ig-page { padding: 10px 12px; }
+  .dg-ig-profile { margin-top: 8px; gap: 8px; }
+  .dg-ig-avatar { width: 32px; height: 32px; }
+  .dg-ig-name { font-size: 15px; }
+  .dg-ig-sub { font-size: 11px; }
+  #dg-ig-close { font-size: 25px; }
+  .dg-ig-hero { min-height: 102px; }
+  #dg-ig-guard { width: min(152px, 46vw); }
+  #dg-ig-bubble { top: 2px; width: 138px; padding: 6px 7px; font-size: 13px; }
+  #dg-ig-status { bottom: 5px; right: 4px; font-size: 12px; padding: 3px 8px; }
+  .dg-ig-question { padding: 10px 12px 9px; margin-bottom: 8px; }
+  #dg-ig-equation { font-size: 32px; }
+  #dg-ig-exp { font-size: 12px; line-height: 1.5; max-height: 74px; overflow-y: auto; }
+  #dg-ig-choices { gap: 8px; }
+  .dg-ig-choice { min-height: 45px; font-size: 22px; }
+  #dg-ig-next, #dg-ig-pass, #dg-ig-practice { margin-top: 8px; min-height: 41px; padding: 7px; font-size: 15px; }
+  .dg-ig-reply { margin-top: 8px; }
+  #dg-ig-heart, #dg-ig-send { font-size: 23px; }
+
+  /* TikTokゲート: 覚える画面。カードが長い場合はカード内だけスクロールし、
+     ハートとスクロール誘導は常に見える位置に残す */
+  .dg-tt-head { padding: 10px 12px 6px; }
+  .dg-tt-tab { font-size: 14px; }
+  .dg-tt-tabs { gap: 11px; }
+  .dg-tt-prog { font-size: 12px; padding: 2px 9px; }
+  .dg-tt-memorize { padding: 52px 16px 10px; }
+  .dg-tt-mem-char { width: 98px; max-height: 15dvh; }
+  .dg-tt-mem-bubble { font-size: 13px; padding: 6px 10px; }
+  .dg-tt-mem-card {
+    margin-top: 8px; padding: 10px 12px;
+    flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  }
+  .dg-tt-mem-unit { font-size: 12px; }
+  .dg-tt-mem-q { font-size: 18px; }
+  .dg-tt-mem-answer { font-size: 16px; margin-top: 7px; }
+  .dg-tt-mem-exp { font-size: 12px; line-height: 1.55; margin-top: 7px; }
+  .dg-tt-mem-heart { margin-top: 9px; padding: 7px 14px; font-size: 13px; }
+  .dg-tt-mem-heart svg { width: 18px; height: 18px; }
+  .dg-tt-scroll-hint { font-size: 13px; padding: 3px; }
+  .dg-tt-chev { font-size: 19px; }
+
+  /* TikTokゲート: 問題画面 */
+  .dg-tt-bg { padding: 50px 12px 0; }
+  .dg-tt-stage { padding-right: 44px; }
+  .dg-tt-quiz-bubble { font-size: 13px; padding: 6px 10px; }
+  .dg-tt-char { width: min(172px, 50vw); }
+  .dg-tt-rail { gap: 6px; }
+  .dg-tt-rail-ava { width: 32px; height: 32px; border-width: 2px; }
+  .dg-tt-rail-ava img { width: 27px; height: 27px; }
+  .dg-tt-rail-btn svg { width: 24px; height: 24px; }
+  .dg-tt-rail-btn span { font-size: 10px; }
+  .dg-tt-bottom { padding: 6px 2px 8px; }
+  .dg-tt-caption { font-size: 14px; line-height: 1.45; }
+  .dg-tt-tags { margin-bottom: 7px; }
+  .dg-tt-exp {
+    font-size: 12px; line-height: 1.5; padding: 7px 10px; margin-bottom: 8px;
+    max-height: 64px; overflow-y: auto;
+  }
+  .dg-tt-choices { gap: 8px; }
+  .dg-tt-choice { font-size: 16px; padding: 9px 5px; }
+  #dg-tt-next, #dg-tt-pass, #dg-tt-practice { margin-top: 8px; min-height: 42px; padding: 8px; font-size: 15px; }
+
+  /* ホーム */
+  #dg-home-guard { width: 92px; }
+  #dg-home-bubble { width: 128px; font-size: 13px; }
+  .dg-plat-banner img { height: 96px; }
+  .dg-plat-name { font-size: 19px; }
+  .dg-plat-start { padding: 8px; font-size: 15px; }
+}

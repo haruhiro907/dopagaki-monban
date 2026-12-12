@@ -271,7 +271,9 @@
     function fitText(el, text, sizes) {
       el.textContent = text;
       const found = sizes.find(([n]) => text.length > n);
-      el.style.fontSize = found ? found[1] + "px" : "";
+      // 小さい画面（iPhone SE等）では字の上限を下げて1画面に収める
+      const cap = window.innerHeight <= 620 ? 18 : window.innerHeight <= 760 ? 20 : Infinity;
+      el.style.fontSize = found ? Math.min(found[1], cap) + "px" : "";
     }
     function render() {
       locked = false; hintStage = 0; hearted = false;
