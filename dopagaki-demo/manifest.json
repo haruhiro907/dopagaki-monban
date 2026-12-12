@@ -19,8 +19,9 @@
         "https://www.youtube.com/*"
       ],
       "js": [
+        "src/domain.js",
         "src/storage.js",
-        "src/words.js",
+        "src/words-csv.js",
         "src/record.js",
         "src/learning.js",
         "src/gate.js",

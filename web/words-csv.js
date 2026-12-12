@@ -1,4 +1,8 @@
-// ドパガキ門番 Webアプリ版：単語データの取り出し（CSV 版）（B: 学習ロジック・データ）
+// ドパガキ門番：単語データの取り出し（CSV 版）（B: 学習ロジック・データ）
+//
+// 【このファイルは2か所に同じものを置いている】web/words-csv.js と dopagaki-demo/src/words-csv.js
+//   中身はまったく同じ（拡張は dopagaki-demo フォルダの外のファイルを読めないため、コピーしている）。
+//   直すときは両方を同じように直すこと。環境によって違うのは storage.js（保存先）だけ。
 //
 // 単語をどこから持ってくるかだけを受け持つ（リポジトリ）。learning.js は DG.wordRepo の2つの関数しか使わない。
 //
@@ -10,15 +14,19 @@
 //
 // 【DB などに変えるとき】
 //   このファイルの代わりに、同じ2つの関数を持つファイル（例: words-db.js）を作り、
-//   index.html の <script src="words-csv.js"> をそのファイルに差し替える。learning.js は直さなくてよい。
+//   読み込み先（Web版は index.html の <script>、拡張は manifest.json）を差し替える。learning.js は直さなくてよい。
 //   DB なら findByLevel は「WHERE level = ?」で拾う形になる。
 //   出題は待たずに行いたいので、load() で使う分を先に取ってきておき、findByLevel はすぐ返すこと。
 //
-// 【読み込み順】gate.js → domain.js → storage.js → words-csv.js → learning.js
+// 【読み込み順】domain.js → storage.js → words-csv.js → learning.js
 (function () {
   const DG = window.DG = window.DG || {};
 
   const CSV_PATH = "data/words.csv";
+  // 拡張では拡張の中のファイルの URL に直す（manifest.json の web_accessible_resources に載せてある）。Web版はそのまま
+  const csvUrl = () =>
+    (typeof chrome !== "undefined" && chrome.runtime && typeof chrome.runtime.getURL === "function")
+      ? chrome.runtime.getURL(CSV_PATH) : CSV_PATH;
   const LEVELS = [1, 3, 5];
 
   // data/words.csv が読めなかったときに使う組み込みの24語
@@ -73,7 +81,7 @@
     async load() {
       try {
         if (typeof fetch !== "function") return;
-        const res = await fetch(CSV_PATH);
+        const res = await fetch(csvUrl());
         if (!res.ok) return;
         const rows = parseCSV(await res.text());
         if (!rows.length || rows[0][0] !== "word") return; // 見出しの行がない = 想定外のCSV

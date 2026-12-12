@@ -246,6 +246,8 @@
     return DG.settings;
   };
   DG.saveSettings = () => writeWithRoom(SETTINGS_KEY, DG.normalizeSettings(DG.settings));
+  // learning.js が設定を読むときの入口（拡張版の storage.js にも同じ名前がある。置き場所の違いをここで吸収する）
+  DG.getSettings = () => DG.normalizeSettings(DG.settings);
 
   // ---- 書き出し・読み込み（テスターのデータ回収とバックアップ） ----
   // 形は拡張版の options.js（app / version / exportedAt / state）にそろえ、platform・log・settings を足した

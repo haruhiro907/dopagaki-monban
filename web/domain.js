@@ -1,11 +1,15 @@
-// ドパガキ門番 Webアプリ版：アプリのルール（B: 学習ロジック・データ）
+// ドパガキ門番：アプリのルール（B: 学習ロジック・データ）
+//
+// 【このファイルは2か所に同じものを置いている】web/domain.js と dopagaki-demo/src/domain.js
+//   中身はまったく同じ（拡張は dopagaki-demo フォルダの外のファイルを読めないため、コピーしている）。
+//   直すときは両方を同じように直すこと。環境によって違うのは storage.js（保存先）だけ。
 //
 // 保存の方法（localStorage か DB か）や画面とは関係のない「このアプリの決まりごと」だけを置く。
 // ここの関数は、受け取った値から結果を返すだけ。DG.state を書き換えない・保存しない・画面にさわらない。
 // 時刻も引数で受け取る（テストで日付を自由に変えられるように）。
 //
-// 【読み込み順】gate.js → domain.js → storage.js → learning.js
-//   gate.js の DG.dayKey / DG.today は、ここで上書きする（同じ定義。日付のルールをここ1か所にまとめる）。
+// 【読み込み順】domain.js → storage.js → words-csv.js → learning.js（Web版は gate.js の後、拡張は record.js などより前）
+//   DG.dayKey / DG.today もここで定義する（日付のルールをここ1か所にまとめる。2026-12-03 #7）。
 (function () {
   const DG = window.DG = window.DG || {};
 

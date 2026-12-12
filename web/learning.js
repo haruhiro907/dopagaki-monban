@@ -1,22 +1,28 @@
-// ドパガキ門番 Webアプリ版：ユースケース（B: 学習ロジック・データ）
+// ドパガキ門番：ユースケース（B: 学習ロジック・データ）
 //
-// 英単語ゲート（YouTube版 = index.html / gate.js）で「何が起きたら、記録をどう変えるか」をまとめる。
+// 【このファイルは2か所に同じものを置いている】web/learning.js と dopagaki-demo/src/learning.js
+//   中身はまったく同じ（拡張は dopagaki-demo フォルダの外のファイルを読めないため、コピーしている）。
+//   直すときは両方を同じように直すこと。環境によって違うのは storage.js（保存先）だけ。
+//
+// 英単語ゲート（YouTube）で「何が起きたら、記録をどう変えるか」をまとめる。
 //   ルール（ポイントは何点か、連続日数はどう数えるか など） … domain.js（DG.rules）
-//   保存と読み込み                                       … storage.js（DG.store）
+//   保存と読み込み、設定                                 … storage.js（DG.store / DG.getSettings。Web版と拡張で中身が違う）
 //   単語データの取り出し                                 … words-csv.js（DG.wordRepo。DB に変えるときはここを差し替える）
-//   表示                                                 … gate.js
+//   表示                                                 … gate.js（Web版は web/gate.js、拡張は src/gate.js）
 // 画面側は、ここにある関数を呼んで、返ってきた結果を表示するだけにする（2026-12-03 #14）。
 //
 // 【保存は commit() だけ】
 //   各ユースケースは、記録（DG.state / DG.logData）を書き換えたあと、最後に commit() を1回だけ呼ぶ。
-//   localStorage に書く場所はここ1つなので、「いつ保存されるか」はこのファイルを見れば分かる。
+//   保存（DG.store）を呼ぶ場所はここ1つなので、「いつ保存されるか」はこのファイルを見れば分かる。
 //
-// 【読み込み順】gate.js → domain.js → storage.js → words-csv.js → learning.js
-//   gate.js にある DG.loadWords / DG.wordPool / DG.shuffle / DG.nextQuestion は、ここで上書きされる
-//   （こちらが正。出題の動きは gate.js と同じ）。gate.js の DG.WORDS / DG.parseCSV などは使われなくなる。
+// 【読み込み順】domain.js → storage.js → words-csv.js → learning.js
+//   Web版：gate.js の後に読み込む。gate.js にある DG.loadWords / DG.wordPool / DG.shuffle / DG.nextQuestion は
+//          ここで上書きされる（こちらが正。出題の動きは gate.js と同じ）。
+//   拡張：manifest.json で gate.js より前に読み込む（DG.need も、ここで定義する）。
 //
 // ---- 画面側からの呼び方 ----
 //   ゲート開始           DG.beginGate({ practice })   … 日が変わっていたら今日の数を戻し、ゲート記録を始める
+//   問題数               DG.need()                    … 1回のゲートで正解が必要な数（設定から）
 //   問題を作る           const q = DG.nextQuestion()
 //   回答したとき         const r = DG.answer(q, 選んだ答え, { practice })   → { correct, gained }
 //   必要数を正解したとき DG.finishGate()              → { seconds }（ゲート記録を「合格」で閉じる）
@@ -26,7 +32,7 @@
   const DG = window.DG = window.DG || {};
   const R = DG.rules;
 
-  // ---- 保存（このファイルで localStorage に書くのはここだけ） ----
+  // ---- 保存（このファイルで保存を呼ぶのはここだけ） ----
   // state: "dg"（ポイント・単語の記録など）を保存するか / log: "dg-log"（ゲート記録）を保存するか
   function commit(parts) {
     if (parts.state) DG.store.save();
@@ -46,9 +52,12 @@
   // gate.js の DG.init が起動時に呼ぶ。どこから持ってくるかは DG.wordRepo（words-csv.js）に任せる
   DG.loadWords = () => DG.wordRepo.load();
 
-  // 難易度（DG.settings.level）で絞った出題候補。絞った結果が空なら全単語を使う（空で落ちないため）
+  // 1回のゲートで正解が必要な数（設定の need）
+  DG.need = () => DG.getSettings().need;
+
+  // 難易度（設定の level）で絞った出題候補。絞った結果が空なら全単語を使う（空で落ちないため）
   DG.wordPool = () => {
-    const level = (DG.settings && DG.settings.level) || "all";
+    const level = DG.getSettings().level;
     const pool = DG.wordRepo.findByLevel(level);
     return pool.length ? pool : DG.wordRepo.findByLevel("all");
   };

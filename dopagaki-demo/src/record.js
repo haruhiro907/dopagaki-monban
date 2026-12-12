@@ -1,12 +1,7 @@
 // 利用時間の記録とモード判定（B: 学習ロジック・データ）
 DG.GATE_START = "2026-12-14"; // この日（朝4時区切り）からゲート有効。それまでは記録専用
 
-// 1日の区切りは朝4時（夜更かし層向け）。利用時間の記録とモード判定はこの日付を使う
-DG.dayKey = () => {
-  const d = new Date(Date.now() - 4 * 3600 * 1000);
-  const p = n => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-};
+// 1日の区切り（朝4時）は domain.js の DG.dayKey を使う。利用時間の記録とモード判定はこの日付を使う
 
 // モード: "auto"（日付で自動） / "record"（記録専用） / "gate"（常に有効） / "demo"（毎回出す）
 // 普段は auto のまま。手動で変えたいときは storage の dg.mode を書き換える
