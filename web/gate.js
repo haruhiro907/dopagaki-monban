@@ -4,7 +4,7 @@
 // 合格後の遷移 → shortcuts://run-shortcut?name=dg-pass（ショートカットB「dg-pass」）。
 // 単語データは data/words.csv（300語）を読む。読めなければ24語の組み込みリストにフォールバック。
 // 見た目は捨てHTMLで確定したデザイン（DotGothic16＋レトロゲーム風＋門番キャラ）を反映。
-// 保存・ルール・出題は domain.js / storage.js / words-csv.js / learning.js を後から読み込んで
+// 保存・ルール・出題は domain.js / storage.js / data-csv.js / learning.js を後から読み込んで
 // 上書きする（こちらが正。2026-12-13 に feature/backend を取り込み）。
 // ゲートの実測時間は learning.js の DG.beginGate / DG.finishGate で dg-log に記録する。
 (function () {
@@ -203,7 +203,7 @@
     // 実測記録（dg-log）: 門が出た時刻から合格まで。設定変更でのやり直しでは記録を増やさない
     let recordOpen = false;
     function beginRecord(asPractice) {
-      DG.beginGate({ practice: asPractice, app: "youtube" });
+      DG.beginGate({ gate: "youtube", practice: asPractice });
       recordOpen = true;
     }
     const $ = s => document.querySelector(s);

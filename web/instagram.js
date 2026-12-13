@@ -186,7 +186,7 @@
     // 門が出た時刻から合格まで。1回5分で打ち切りは domain.js の finishGate が行う
     let gateRecord = null;
     function beginRecord(asPractice) {
-      gateRecord = DG.rules.newGate(asPractice, new Date(), "instagram");
+      gateRecord = DG.rules.newGate("instagram", asPractice, new Date());
       DG.logData.gates.push(gateRecord);
       DG.store.saveLog();
     }

@@ -1,45 +1,49 @@
 // ドパガキ門番：ユースケース（B: 学習ロジック・データ）
 //
-// 【このファイルは2か所に同じものを置いている】web/learning.js と dopagaki-demo/src/learning.js
-//   中身はまったく同じ（拡張は dopagaki-demo フォルダの外のファイルを読めないため、コピーしている）。
-//   直すときは両方を同じように直すこと。環境によって違うのは storage.js（保存先）だけ。
+// 【このファイルは2か所に同じものを置く予定】web/learning.js と dopagaki-demo/src/learning.js
+//   （2026-12-13：教科を問わない形に書き直したのは Web だけ。拡張のコピーはまだ古い版）
 //
-// 英単語ゲート（YouTube）で「何が起きたら、記録をどう変えるか」をまとめる。
-//   ルール（ポイントは何点か、連続日数はどう数えるか など） … domain.js（DG.rules）
-//   保存と読み込み、設定                                 … storage.js（DG.store / DG.getSettings。Web版と拡張で中身が違う）
-//   単語データの取り出し                                 … words-csv.js（DG.wordRepo。DB に変えるときはここを差し替える）
-//   表示                                                 … gate.js（Web版は web/gate.js、拡張は src/gate.js）
+// 「何が起きたら、記録をどう変えるか」をまとめる。
+//   ルール（ポイント、連続日数、ハートと復習リスト など） … domain.js（DG.rules）
+//   保存と読み込み、設定                                 … storage.js（DG.store / DG.getSettings）
+//   問題データの取り出し                                 … data-csv.js（リポジトリ。DB に変えるときはここを差し替える）
+//   表示                                                 … gate.js / instagram.js / tiktok.js
 // 画面側は、ここにある関数を呼んで、返ってきた結果を表示するだけにする（2026-12-03 #14）。
 //
-// 【保存は commit() だけ】
-//   各ユースケースは、記録（DG.state / DG.logData）を書き換えたあと、最後に commit() を1回だけ呼ぶ。
-//   保存（DG.store）を呼ぶ場所はここ1つなので、「いつ保存されるか」はこのファイルを見れば分かる。
+// ---- 流れ ----
+//   ゲートの種類ごとに違うのは「どの問題データを使うか」「どれが自分の復習か」「4択をどう作るか」
+//   「どの機能（ハートなど）があるか」だけ（DG.GATES）。
+//   そこから先の 出題 → 回答 → 合格 → 連続日数 は、どのゲートでも同じ関数を使う。
 //
-// 【読み込み順】domain.js → storage.js → words-csv.js → learning.js
-//   Web版：gate.js の後に読み込む。gate.js にある DG.loadWords / DG.wordPool / DG.shuffle / DG.nextQuestion は
-//          ここで上書きされる（こちらが正。出題の動きは gate.js と同じ）。
-//   拡張：manifest.json で gate.js より前に読み込む（DG.need も、ここで定義する）。
+// 【保存は commit() だけ】各ユースケースは、記録を書き換えたあと、最後に commit() を1回だけ呼ぶ。
 //
-// ---- 画面側からの呼び方 ----
-//   ゲート開始           DG.beginGate({ practice })   … 日が変わっていたら今日の数を戻し、ゲート記録を始める
-//   問題数               DG.need()                    … 1回のゲートで正解が必要な数（設定から）
-//   問題を作る           const q = DG.nextQuestion()
-//   回答したとき         const r = DG.answer(q, 選んだ答え, { practice })   → { correct, gained }
-//   必要数を正解したとき DG.finishGate()              → { seconds }（ゲート記録を「合格」で閉じる）
-//   スキップを押したとき DG.updateStreak()            → { streak, increased }
+// ---- 画面側からの呼び方（gate は "youtube" / "instagram" / "tiktok"。省略すると "youtube"） ----
+//   起動時               await DG.loadGateData(gate)                 （YouTube 版は DG.loadWords() でもよい）
+//   ゲート開始           DG.beginGate({ gate, practice })
+//   問題を作る           const q = DG.nextQuestion(gate, { reviewOnly })  … reviewOnly: 復習リストの問題だけ（TikTok の「お気に入り」）
+//                          問題がなければ null（画面側は素通りさせる）
+//   回答したとき         const r = DG.answer(q, 選んだ答えの文字, { practice, hearted })
+//                          → { correct, gained, inReview }   hearted: この問題の表示中にハートを付けたか
+//   ハートを押したとき   const r = DG.toggleReview(q)        → { inReview }
+//   「わからない」       DG.giveUp(q)                         → { inReview: true }
+//   使える機能か         DG.hasFeature(gate, "heart")        → true / false
+//     ハート・わからない・reviewOnly は、そのゲートに機能がなければ何もしない（ハートや「わからない」は { ignored: true } を返す）
+//   必要数を正解したとき DG.finishGate()                      → { seconds }
+//   スキップを押したとき DG.updateStreak()                    → { streak, increased }
 //   異常で素通りしたとき DG.reportError()
+//   問題数               DG.need()
 (function () {
   const DG = window.DG = window.DG || {};
   const R = DG.rules;
 
   // ---- 保存（このファイルで保存を呼ぶのはここだけ） ----
-  // state: "dg"（ポイント・単語の記録など）を保存するか / log: "dg-log"（ゲート記録）を保存するか
+  // state: "dg"（ポイントなどの集計） / stats: "dg-stats"（問題ごとの記録） / log: "dg-log"（ゲート記録）
   function commit(parts) {
     if (parts.state) DG.store.save();
+    if (parts.stats) DG.store.saveStats();
     if (parts.log) DG.store.saveLog();
   }
 
-  // 日が変わっていたら、今日のポイント・正解数を 0 に戻す。戻したら true
   function resetTodayIfNeeded(now) {
     if (!R.isNewDay(DG.state.pointsDate, now)) return false;
     DG.state.pointsDate = R.dayKey(now);
@@ -48,41 +52,85 @@
     return true;
   }
 
-  // ---- ユースケース：単語データを用意する ----
-  // gate.js の DG.init が起動時に呼ぶ。どこから持ってくるかは DG.wordRepo（words-csv.js）に任せる
-  DG.loadWords = () => DG.wordRepo.load();
+  // ---- 4択の作り方 ----
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  DG.shuffle = shuffle;
+  // 英単語：ほかの単語の意味から誤答を3つ。正解と同じ意味は除き、意味が重ならないようにする（「似ている」が2語あるなど）
+  const choicesFromPool = (item, pool) =>
+    shuffle([item.answer, ...[...new Set(shuffle(pool.filter(x => x.answer !== item.answer)).map(x => x.answer))].slice(0, 3)]);
+  // 数学・理科・社会：データに入っている4つを並べ替える
+  const choicesFromData = (item) => shuffle(item.choices);
 
-  // 1回のゲートで正解が必要な数（設定の need）
+  // ---- ゲートの種類（インターフェース） ----
+  // どのゲートも、次の4つを持つ:
+  //   repo         … 問題データのリポジトリ（load / findByLevel を持つもの）
+  //   ownsKey(key) … 復習リストの中で、このゲートの問題かどうか（復習リストは全ゲートで1つを共有している）
+  //   choices(item, pool) … 4択を作る
+  //   features     … このゲートの画面にある機能
+  //                    heart      … ハート（押すと復習リストに入れる／外す。表示中に押した問題は、正解しても外さない）
+  //                    giveUp     … 「わからない（答えを見る）」
+  //                    reviewOnly … 復習リストの問題だけを出すタブ（TikTok の「お気に入り」）
+  // 新しいゲート（教科）を足すときは、ここに1つ足すだけでよい。
+  DG.GATES = {
+    youtube: {
+      repo: () => DG.wordRepo,
+      ownsKey: key => !key.includes(":"), // 英単語は印なし
+      choices: choicesFromPool,
+      features: { heart: false, giveUp: false, reviewOnly: false },
+      // gate.js（YouTube 版の画面）が使っている名前。画面が新しい名前（prompt / answer）に変わったら消してよい
+      aliases: q => ({ en: q.prompt, ja: q.answer, exEn: q.exampleEn, exJa: q.exampleJa })
+    },
+    instagram: {
+      repo: () => DG.mathRepo,
+      ownsKey: key => key.startsWith("math:"),
+      choices: choicesFromData,
+      features: { heart: true, giveUp: true, reviewOnly: false }  // ハート、紙飛行機＝わからない
+    },
+    tiktok: {
+      repo: () => DG.sciSocRepo,
+      ownsKey: key => key.startsWith("sci:") || key.startsWith("soc:"),
+      choices: choicesFromData,
+      features: { heart: true, giveUp: true, reviewOnly: true }   // ハート、シェア＝わからない、お気に入りタブ
+    }
+  };
+  const gateOf = (name) => DG.GATES[name] || DG.GATES.youtube;
+  DG.hasFeature = (gate, feature) => !!gateOf(gate).features[feature];
+
+  // ---- ユースケース：問題データを用意する ----
+  DG.loadGateData = (gate) => gateOf(gate).repo().load();
+  DG.loadWords = () => DG.loadGateData("youtube"); // YouTube 版の gate.js が起動時に呼んでいる名前
+
   DG.need = () => DG.getSettings().need;
 
-  // 難易度（設定の level）で絞った出題候補。絞った結果が空なら全単語を使う（空で落ちないため）
-  DG.wordPool = () => {
-    const level = DG.getSettings().level;
-    const pool = DG.wordRepo.findByLevel(level);
-    return pool.length ? pool : DG.wordRepo.findByLevel("all");
+  // 難易度（設定の level）で絞った出題候補。絞った結果が空なら全レベルを使う（空で落ちないため）
+  DG.pool = (gate) => {
+    const repo = gateOf(gate).repo();
+    const pool = repo.findByLevel(DG.getSettings().level);
+    return pool.length ? pool : repo.findByLevel("all");
   };
+  DG.wordPool = () => DG.pool("youtube"); // gate.js が使っていた名前
 
-  // ---- ユースケース：次の問題を出す ----
-  DG.shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-
-  // 復習リストの単語を6割の確率で優先し、誤答3つは同じ候補の中からランダムに選ぶ（保存はしない）
-  DG.nextQuestion = () => {
-    const pool = DG.wordPool();
-    let w, fromReview = false;
-    // 復習リストには数学（"math:<id>"）や理科・社会（"sci:…" / "soc:…"）も混ざるので、英単語（印なし）だけを見る
-    const reviewWords = DG.state.review.filter(x => typeof x === "string" && !x.includes(":"));
-    if (reviewWords.length && Math.random() < 0.6) {
-      const en = reviewWords[Math.floor(Math.random() * reviewWords.length)];
-      w = pool.find(x => x.en === en);
-      if (w) fromReview = true;
+  // ---- ユースケース：次の問題を出す（保存はしない） ----
+  DG.nextQuestion = (gate, opts) => {
+    const name = DG.GATES[gate] ? gate : "youtube";
+    const g = gateOf(name);
+    const myReview = DG.state.review.filter(k => typeof k === "string" && g.ownsKey(k));
+    let pool = DG.pool(name);
+    if (opts && opts.reviewOnly && g.features.reviewOnly) {
+      // 復習リストの問題だけ。自分で入れた問題が難易度の設定で消えると分かりにくいので、全レベルから探す
+      const inReview = new Set(myReview);
+      pool = g.repo().findByLevel("all").filter(x => inReview.has(x.key));
     }
-    w = w || pool[Math.floor(Math.random() * pool.length)];
-    // 通常の抽選で選ばれても、復習リストに入っている単語は「再出題」扱い（ポイントなし）
-    if (!fromReview && DG.state.review.includes(w.en)) fromReview = true;
-    // 誤答は、正解と同じ意味の単語を除き、意味が重ならないように3つ選ぶ（「似ている」が2語あるなど）
-    const wrong = [...new Set(DG.shuffle(pool.filter(x => x.ja !== w.ja)).map(x => x.ja))].slice(0, 3);
-    // 画面側（gate.js）が使う問題の形。exEn / exJa の名前は gate.js に合わせている
-    return { en: w.en, ja: w.ja, level: w.level, exEn: w.exampleEn, exJa: w.exampleJa, tip: w.tip, fromReview, choices: DG.shuffle([w.ja, ...wrong]) };
+    const picked = R.pickItem(pool, myReview);
+    if (!picked) return null;
+    const { item, fromReview } = picked;
+    const q = {
+      gate: name, key: item.key, subject: item.subject, level: item.level, unit: item.unit || "",
+      prompt: item.prompt, answer: item.answer, choices: g.choices(item, pool),
+      explanation: item.explanation || "", exampleEn: item.exampleEn || "", exampleJa: item.exampleJa || "", tip: item.tip || "",
+      fromReview
+    };
+    return g.aliases ? Object.assign(q, g.aliases(q)) : q;
   };
 
   // ---- ユースケース：ゲートを始める ----
@@ -92,16 +140,17 @@
   DG.beginGate = (opts) => {
     const now = new Date();
     const reset = resetTodayIfNeeded(now);
-    current = R.newGate(opts && opts.practice, now, opts && opts.app);
+    const name = opts && DG.GATES[opts.gate] ? opts.gate : "youtube";
+    current = R.newGate(name, opts && opts.practice, now);
     DG.logData.gates.push(current);
     commit({ state: reset, log: true });
   };
 
   // ---- ユースケース：回答する ----
-  // 判定して、ポイント・今日の数・復習リスト・単語の記録を更新する。画面側は返り値を見て表示を変えるだけ
   DG.answer = (q, choice, opts) => {
     const now = new Date();
     const practice = !!(opts && opts.practice);
+    const hearted = !!(opts && opts.hearted) && DG.hasFeature(q.gate, "heart"); // ハートのないゲートでは無視
     const correct = R.isCorrect(q, choice);
     const gained = R.pointsFor(correct, q.fromReview, practice);
     resetTodayIfNeeded(now);
@@ -113,16 +162,34 @@
       DG.state.points += gained;
       DG.state.todayPoints += gained;
     }
-    DG.state.review = R.updateReview(DG.state.review, q.en, correct);
-    DG.state.words[q.en] = R.countWord(DG.state.words[q.en], correct, now);
+    DG.state.review = R.updateReview(DG.state.review, q.key, correct, hearted);
+    DG.stats.items[q.key] = R.countItem(DG.stats.items[q.key], correct ? "correct" : "wrong", now);
+    commit({ state: true, stats: true });
+    return { correct, gained, inReview: DG.state.review.includes(q.key) };
+  };
+
+  // ---- ユースケース：ハートを押す ----
+  DG.toggleReview = (q) => {
+    if (!DG.hasFeature(q.gate, "heart")) return { inReview: DG.state.review.includes(q.key), ignored: true };
+    const r = R.toggleReview(DG.state.review, q.key);
+    DG.state.review = r.review;
     commit({ state: true });
-    return { correct, gained };
+    return { inReview: r.inReview };
+  };
+
+  // ---- ユースケース：「わからない（答えを見る）」 ----
+  // 復習リストに入れて、問題ごとの記録に「答えを見た」を数える。ポイントや今日の正解数は動かさない
+  DG.giveUp = (q) => {
+    if (!DG.hasFeature(q.gate, "giveUp")) return { inReview: DG.state.review.includes(q.key), ignored: true };
+    DG.state.review = R.giveUpReview(DG.state.review, q.key);
+    DG.stats.items[q.key] = R.countItem(DG.stats.items[q.key], "gaveUp", new Date());
+    commit({ state: true, stats: true });
+    return { inReview: true };
   };
 
   // ---- ユースケース：合格する ----
-  // 必要な数だけ正解したとき。ゲート記録を閉じて、かかった秒数を返す
   DG.finishGate = () => {
-    const i = DG.logData.gates.indexOf(current); // 書き出しの取り込みなどで記録が入れ替わっていたら何もしない
+    const i = DG.logData.gates.indexOf(current); // 取り込みなどで記録が入れ替わっていたら何もしない
     if (i < 0) { current = null; return { seconds: null }; }
     const done = R.finishGate(current, new Date());
     DG.logData.gates[i] = done;
@@ -131,8 +198,7 @@
     return { seconds: done.seconds };
   };
 
-  // ---- ユースケース：連続日数を更新する ----
-  // スキップ（SNSを開く）を押したとき。今日すでに合格していれば何もしない
+  // ---- ユースケース：連続日数を更新する（スキップ＝SNS を開くを押したとき） ----
   DG.updateStreak = () => {
     const r = R.nextStreak(DG.state.streak, DG.state.lastDate, new Date());
     if (r.increased) {
