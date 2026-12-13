@@ -424,6 +424,7 @@
       scrollFeed(true, true); // 合格画面（問題画面）へ送る
     }
     DG.restart = (asPractice) => {
+      if (window.DGSound) window.DGSound.bgmResume(); // 合格で止めた門BGMを戻す
       if (advanceTimer) { clearTimeout(advanceTimer); advanceTimer = null; }
       practice = !!asPractice; passed = false;
       correct = 0;

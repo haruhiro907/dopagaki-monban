@@ -357,6 +357,7 @@
       p.onclick = () => { if (window.DGSound) window.DGSound.tap(); DG.restart(true); };
     }
     DG.restart = (asPractice) => {
+      if (window.DGSound) window.DGSound.bgmResume(); // 合格で止めた門BGMを戻す
       if (advanceTimer) { clearTimeout(advanceTimer); advanceTimer = null; }
       practice = !!asPractice; passed = false;
       correct = 0; locked = false;
