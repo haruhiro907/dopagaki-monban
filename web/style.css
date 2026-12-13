@@ -21,6 +21,12 @@ header { display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: no
   box-shadow: 2px 2px 0 #000; white-space: nowrap; flex: none;
 }
 #dg-title { font-size: 16px; white-space: nowrap; flex: none; }
+/* ホームのタイトルロゴ（案3 レッドアラートの文字デザイン画像・透過PNG）。
+   門ページのヘッダーは変えないためホームのみにスコープする */
+.dg-home-page #dg-title.dg-title-logo {
+  height: 42px; width: auto; display: block;
+  max-width: calc(100% - 44px); object-fit: contain; object-position: left center;
+}
 /* ポイント・連続日数はタイトルの右に左寄せで少し大きめに。右端は設定（歯車） */
 #dg-stats { font-size: 14px; color: #eee; white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 7px; }
 .dg-stat { display: inline-flex; align-items: center; gap: 3px; }
@@ -220,7 +226,7 @@ header { display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: no
 /* ---- ホーム画面（home.html）: B+D案（キャラ主役＋持ち場カード） ---- */
 /* ホームはスクロールあり（ゲートの1画面固定とは別） */
 #dg-page.dg-home-page { height: auto; min-height: 100dvh; overflow: visible; gap: 9px; }
-.dg-home-page #dg-title { font-size: 20px; }
+
 #dg-home { display: flex; flex-direction: column; gap: 9px; padding-bottom: 14px; }
 .dg-card {
   background: #1d1d2b; border: 3px solid #000; border-radius: 6px;
