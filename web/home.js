@@ -1,18 +1,16 @@
 // ドパガキ門番 ホーム画面（B+D案: キャラ主役＋持ち場カード）
-// ゲート（index.html / gate.js）と同じ localStorage を読む:
-//   "dg"          … ポイント・連続日数・日次記録（daily）など
-//   "dg-settings" … 問題数・難易度（ここで変えた設定はゲート側にも反映される）
-// ホーム側で書き換えるのは設定だけ。記録（dg）は読むだけにして壊さない。
+// 記録・設定は保存層（domain.js / storage.js）経由で読む（2026-12-13 に feature/backend を取り込み）:
+//   DG.store.read()    … ポイント・連続日数・日次記録（daily）など（"dg"）
+//   DG.store.readLog() … ゲート1回ごとの実測記録（"dg-log"）
+//   DG.loadSettings()  … 問題数・難易度（"dg-settings"。ここで変えた設定はゲート側にも反映される）
+// ホーム側で書き換えるのは設定だけ。記録は読むだけにして壊さない。
 (function () {
+  const DG = window.DG;
   const DAILY_QUESTIONS = 20; // 「今日 ○/20問」の分母（gate.js と同じ）
   const CHART_PLOT = 64; // 週間グラフの棒エリアの高さ（px）
 
-  // 日付の区切りは04:00（gate.js の DG.dayKey と同じ定義）
-  function dayKey(d) {
-    const t = new Date((d || new Date()).getTime() - 4 * 3600e3);
-    const p = n => String(n).padStart(2, "0");
-    return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
-  }
+  // 日付の区切りは04:00（domain.js の DG.dayKey）
+  const dayKey = DG.dayKey;
   function keyToDate(key) {
     const [y, m, d] = key.split("-").map(Number);
     return new Date(y, m - 1, d);
@@ -24,25 +22,9 @@
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
   }
 
-  // ---- 記録・設定の読み込み（旧セーブデータでも落ちない既定値つき） ----
-  const state = { points: 0, streak: 0, todayCount: 0, pointsDate: "", daily: {} };
-  try {
-    const s = JSON.parse(localStorage.getItem("dg") || "{}");
-    if (typeof s.points === "number") state.points = s.points;
-    if (typeof s.streak === "number") state.streak = s.streak;
-    if (typeof s.todayCount === "number") state.todayCount = s.todayCount;
-    if (typeof s.pointsDate === "string") state.pointsDate = s.pointsDate;
-    if (s.daily && typeof s.daily === "object" && !Array.isArray(s.daily)) state.daily = s.daily;
-  } catch (e) {}
-
-  const settings = { need: 3, level: "all" };
-  try {
-    const s = JSON.parse(localStorage.getItem("dg-settings") || "{}");
-    if ([1, 2, 3, 4, 5].includes(Number(s.need))) settings.need = Number(s.need);
-    if (s.level === "basic") settings.level = 1;
-    else if (s.level === "intermediate") settings.level = 3;
-    else if (s.level === "all" || [1, 3, 5].includes(Number(s.level))) settings.level = s.level === "all" ? "all" : Number(s.level);
-  } catch (e) {}
+  // ---- 記録・設定の読み込み（保存層経由。旧セーブデータでも落ちない） ----
+  const state = DG.store.read();
+  const settings = DG.loadSettings();
 
   const today = dayKey();
   // 今日の正解数は日次記録を正とする（記録が無い旧データでは todayCount で補う）
@@ -128,13 +110,38 @@
     line.querySelector("span").textContent = `平均${parseFloat((Math.round(avg * 10) / 10).toFixed(1))}問`;
   }
 
+  // ---- 門番と勉強した時間（実測。dg-log の合格記録から集計） ----
+  // 練習モードの合格は除く。1回あたりの上限（5分）は記録時に domain.js が適用済み
+  const gates = DG.store.readLog().gates.filter(g =>
+    g.completed && !g.practice && typeof g.seconds === "number");
+  const sumStudy = (list) => ({
+    passes: list.length,
+    seconds: list.reduce((a, g) => a + g.seconds, 0)
+  });
+  const studyToday = sumStudy(gates.filter(g => g.day === today));
+  const studyWeek = sumStudy(gates.filter(g => g.day >= monday && g.day <= today));
+  // 秒数を「○秒」「○分」「○分○秒」に整える
+  function formatSeconds(sec) {
+    const s = Math.round(sec);
+    if (s < 60) return `${s}秒`;
+    const m = Math.floor(s / 60), r = s % 60;
+    return r ? `${m}分${r}秒` : `${m}分`;
+  }
+  $("#dg-study-today").textContent = formatSeconds(studyToday.seconds);
+  $("#dg-study-passes").textContent = String(studyToday.passes);
+  $("#dg-study-questions").textContent = String(todayCount);
+  $("#dg-study-avg").textContent = studyToday.passes
+    ? String(Math.round(studyToday.seconds / studyToday.passes)) : "—";
+  $("#dg-study-week-time").textContent = formatSeconds(studyWeek.seconds);
+  $("#dg-study-week-detail").textContent = `門${studyWeek.passes}回・${weekTotal}問`;
+
   // ---- 設定（ゲート側と共通） ----
   const needSel = document.getElementById("dg-need");
   const levelSel = document.getElementById("dg-level");
   needSel.value = String(settings.need);
   levelSel.value = settings.level;
   function saveSettings() {
-    try { localStorage.setItem("dg-settings", JSON.stringify(settings)); } catch (e) {}
+    DG.saveSettings(); // DG.settings は settings と同じオブジェクト
   }
   needSel.onchange = () => { settings.need = Number(needSel.value); saveSettings(); };
   levelSel.onchange = () => { settings.level = levelSel.value === "all" ? "all" : Number(levelSel.value); saveSettings(); };

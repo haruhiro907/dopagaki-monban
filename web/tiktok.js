@@ -13,6 +13,8 @@
 // 合格後の遷移は shortcuts://run-shortcut?name=dg-pass-tt（クールダウンはアプリ別）。
 // 問題データは data/science.csv（160問）と data/social.csv（160問）を読む。
 // 読めなければ組み込みリストにフォールバック。
+// 保存・日付ルールは domain.js / storage.js を後から読み込んで上書きする（こちらが正。
+// 2026-12-13 に feature/backend を取り込み）。ゲートの実測時間は dg-log に記録する。
 (function () {
   const DG = window.DG = {};
   DG.DAILY_QUESTIONS = 20; // 「今日 ○/20問」の分母（gate.js / home.js と同じ）
@@ -215,6 +217,22 @@
     let hintStage = 0, hearted = false; // この問題でハートを付けたか
     let q = DG.nextQuestion(mode);
     let advanceTimer = null;
+    // 実測記録（dg-log。YouTube版 learning.js の beginGate/finishGate と同じ形）:
+    // 覚える画面が出た時刻から合格まで。1回5分で打ち切りは domain.js の finishGate が行う
+    let gateRecord = null;
+    function beginRecord(asPractice) {
+      gateRecord = DG.rules.newGate(asPractice, new Date(), "tiktok");
+      DG.logData.gates.push(gateRecord);
+      DG.store.saveLog();
+    }
+    function finishRecord() {
+      if (!gateRecord || gateRecord.completed) return;
+      const i = DG.logData.gates.indexOf(gateRecord);
+      if (i < 0) { gateRecord = null; return; }
+      gateRecord = DG.rules.finishGate(gateRecord, new Date());
+      DG.logData.gates[i] = gateRecord;
+      DG.store.saveLog();
+    }
     const $ = s => document.querySelector(s);
     const need = () => DG.settings.need;
     const feed = $("#dg-tt-feed");
@@ -372,6 +390,7 @@
     }
     function ready() {
       passed = true;
+      finishRecord(); // 実測時間を dg-log に記録
       setGuard("pass");
       renderStatus();
       $("#dg-tt-question").textContent = "合格！";
@@ -404,6 +423,7 @@
       $("#dg-tt-pass").hidden = true;
       $("#dg-tt-practice").hidden = true;
       if (mode === "fav" && !DG.favorites().length) mode = "rec";
+      if (asPractice || !gateRecord || gateRecord.completed) beginRecord(!!asPractice);
       q = DG.nextQuestion(mode); render();
     };
 
@@ -468,6 +488,7 @@
       nx.onclick = () => advance();
     };
 
+    beginRecord(false); // 覚える画面が表示された時刻から実測開始
     render();
   };
 

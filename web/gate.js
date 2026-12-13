@@ -4,6 +4,9 @@
 // 合格後の遷移 → shortcuts://run-shortcut?name=dg-pass（ショートカットB「dg-pass」）。
 // 単語データは data/words.csv（300語）を読む。読めなければ24語の組み込みリストにフォールバック。
 // 見た目は捨てHTMLで確定したデザイン（DotGothic16＋レトロゲーム風＋門番キャラ）を反映。
+// 保存・ルール・出題は domain.js / storage.js / words-csv.js / learning.js を後から読み込んで
+// 上書きする（こちらが正。2026-12-13 に feature/backend を取り込み）。
+// ゲートの実測時間は learning.js の DG.beginGate / DG.finishGate で dg-log に記録する。
 (function () {
   const DG = window.DG = {};
   DG.DAILY_GOAL = 30; // 1日の目標ポイント（3問正解 = 30pt）
@@ -197,6 +200,12 @@
     let correct = 0, locked = false, answered = false, practice = false, passed = false;
     let q = DG.nextQuestion();
     let advanceTimer = null;
+    // 実測記録（dg-log）: 門が出た時刻から合格まで。設定変更でのやり直しでは記録を増やさない
+    let recordOpen = false;
+    function beginRecord(asPractice) {
+      DG.beginGate({ practice: asPractice, app: "youtube" });
+      recordOpen = true;
+    }
     const $ = s => document.querySelector(s);
     const need = () => DG.settings.need;
 
@@ -311,6 +320,8 @@
     }
     function ready() {
       passed = true;
+      DG.finishGate(); // 実測時間を dg-log に記録（1回5分で打ち切り）
+      recordOpen = false;
       $("#dg-bar i").style.width = "100%";
       renderStats();
       setGuard("pass");
@@ -344,6 +355,9 @@
       correct = 0; locked = false;
       $("#dg-skip").hidden = true;
       $("#dg-practice").hidden = true;
+      // 練習モードの開始時と、合格後の設定変更時は新しい記録を始める。
+      // 出題中の設定変更では記録を続け、未完了ログを量産しない
+      if (asPractice || !recordOpen) beginRecord(!!asPractice);
       q = DG.nextQuestion(); render();
     };
     // TIP拡大ポップアップ（アイコンなし）。回答前は伏せ版、回答後は全文
@@ -360,6 +374,7 @@
     $("#dg-tip-modal").addEventListener("click", (e) => {
       if (e.target.id === "dg-tip-modal") e.currentTarget.hidden = true;
     });
+    beginRecord(false); // 門が表示された時刻から実測開始
     render();
   };
 

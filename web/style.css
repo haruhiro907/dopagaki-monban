@@ -294,6 +294,26 @@ header { display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: no
 .dg-bigstat-num { font-size: 34px; line-height: 1.1; white-space: nowrap; }
 .dg-bigstat-unit { font-size: 16px; color: #bbb; white-space: nowrap; }
 
+/* 門番と勉強した時間（実測カード） */
+.dg-study-sub { font-size: 13px; color: #bbb; white-space: nowrap; }
+.dg-study-main { display: flex; align-items: baseline; justify-content: center; margin: 2px 0 4px; }
+.dg-study-num { font-size: 52px; line-height: 1.1; color: #ffcc00; white-space: nowrap; }
+.dg-study-est { text-align: center; font-size: 12px; color: #bbb; margin-bottom: 12px; }
+.dg-study-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.dg-study-cell {
+  background: #26263a; border: 3px solid #000; border-radius: 6px;
+  padding: 8px 4px; text-align: center;
+}
+.dg-study-label { font-size: 11px; color: #ffcc00; }
+.dg-study-val { font-size: 22px; margin-top: 2px; white-space: nowrap; }
+.dg-study-unit { font-size: 12px; color: #bbb; }
+.dg-study-week {
+  margin-top: 12px; display: flex; justify-content: space-between; gap: 8px;
+  font-size: 14px; color: #eee; border-top: 2px dashed #44445c; padding-top: 10px;
+}
+.dg-study-week b { color: #ffcc00; font-weight: normal; white-space: nowrap; }
+.dg-study-note { font-size: 11px; color: #999; margin: 10px 0 0; line-height: 1.5; }
+
 /* 門番の持ち場カード */
 .dg-plat-big {
   background: #26263a; border: 3px solid #000; border-radius: 6px;
@@ -814,6 +834,8 @@ header { display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: no
   .dg-bigstat-num { font-size: 29px; }
   .dg-bigstat-ico { width: 30px; height: 30px; }
   .dg-bigstat-flame { height: 36px; }
+  .dg-study-num { font-size: 42px; }
+  .dg-study-val { font-size: 19px; }
   #dg-week-chart { height: 112px; }
 }
 
