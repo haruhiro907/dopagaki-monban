@@ -201,6 +201,7 @@
       DG.state.pointsDate = DG.today(); DG.state.todayPoints = 0; DG.state.todayCount = 0;
     }
     let correct = 0, locked = false, answered = false, practice = false, passed = false;
+    let hearted = false; // この問題の表示中に高評価（復習に登録）を付けたか
     let q = DG.nextQuestion();
     let advanceTimer = null;
     // 実測記録（dg-log）: 門が出た時刻から合格まで。設定変更でのやり直しでは記録を増やさない
@@ -244,8 +245,17 @@
       else if (text.length > 6) { el.style.fontSize = small ? "28px" : "33px"; el.style.letterSpacing = ".09em"; }
       else { el.style.fontSize = ""; el.style.letterSpacing = ""; }
     }
+    // 高評価ボタンの点灯状態（復習リストに入っている単語は黄色）
+    function renderLike() {
+      const on = DG.state.review.includes(q.en);
+      const b = $("#dg-like");
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    }
     function render() {
       answered = false;
+      hearted = false;
+      renderLike();
       setGuard("question");
       // プレイヤー（広告面）: 単語＋伏せ字例文ヒント
       $("#dg-word").hidden = false;
@@ -298,7 +308,9 @@
           const f = document.createElement("span"); f.className = "dg-float"; f.textContent = "+10pt";
           btn.appendChild(f); setTimeout(() => f.remove(), 950);
         }
-        DG.state.review = DG.state.review.filter(x => x !== q.en);
+        // 高評価を付けた単語は、正解しても復習リストに残す（ハートと同じ挙動）
+        if (!hearted) DG.state.review = DG.state.review.filter(x => x !== q.en);
+        renderLike();
         setGuard("correct");
         const w = $("#dg-word"); w.classList.add("dg-bounce"); setTimeout(() => w.classList.remove("dg-bounce"), 500);
         $("#dg-feedback").textContent = "正解！";
@@ -315,6 +327,7 @@
         if (window.DGSound) window.DGSound.wrong(); // 不正解の効果音
         [...document.querySelectorAll(".dg-choice")].find(x => x.textContent === q.ja).classList.add("ok");
         if (!DG.state.review.includes(q.en)) DG.state.review.push(q.en);
+        renderLike();
         $("#dg-feedback").textContent = `不正解… 正解は「${q.ja}」`;
         showExplain();
         DG.store.save(); renderStats(); renderStudyBar();
@@ -377,6 +390,20 @@
       $("#dg-tip-text").textContent = tip;
       $("#dg-tip-modal").hidden = false;
     }
+    // 高評価＝復習リスト追加/解除トグル（出題中・回答後・練習モードでも押せる）
+    $("#dg-like").onclick = () => {
+      if (window.DGSound) window.DGSound.tap();
+      if (DG.state.review.includes(q.en)) {
+        DG.state.review = DG.state.review.filter(x => x !== q.en);
+        hearted = false;
+      } else {
+        DG.state.review.push(q.en);
+        hearted = true;
+      }
+      DG.store.save(); renderLike();
+      const b = $("#dg-like");
+      b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    };
     $("#dg-sb-tip").onclick = openTip;
     $("#dg-ex-tip").onclick = openTip;
     $("#dg-tip-close").onclick = () => { if (window.DGSound) window.DGSound.tap(); $("#dg-tip-modal").hidden = true; };

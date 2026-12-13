@@ -76,7 +76,7 @@
       repo: () => DG.wordRepo,
       ownsKey: key => !key.includes(":"), // 英単語は印なし
       choices: choicesFromPool,
-      features: { heart: false, giveUp: false, reviewOnly: false },
+      features: { heart: true, giveUp: false, reviewOnly: false },  // 高評価＝復習に登録
       // gate.js（YouTube 版の画面）が使っている名前。画面が新しい名前（prompt / answer）に変わったら消してよい
       aliases: q => ({ en: q.prompt, ja: q.answer, exEn: q.exampleEn, exJa: q.exampleJa })
     },

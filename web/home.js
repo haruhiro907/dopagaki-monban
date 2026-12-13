@@ -7,7 +7,6 @@
 (function () {
   const DG = window.DG;
   const DAILY_QUESTIONS = 20; // 「今日 ○/20問」の分母（gate.js と同じ）
-  const CHART_PLOT = 64; // 週間グラフの棒エリアの高さ（px）
 
   // 日付の区切りは04:00（domain.js の DG.dayKey）
   const dayKey = DG.dayKey;
@@ -57,59 +56,23 @@
   ];
   const bubble = $("#dg-home-bubble");
   let msgIndex = 0;
-  bubble.innerHTML = messages[0];
-  $("#dg-home-guard-btn").addEventListener("click", () => {
+  // セリフの最後に黒い下三角を付けて、タップで次へ進むことを示す
+  const renderMessage = () => {
+    bubble.innerHTML = messages[msgIndex] +
+      '<span class="dg-bubble-next" aria-hidden="true">▼</span>';
+  };
+  renderMessage();
+  const nextMessage = () => {
     if (window.DGSound) window.DGSound.tap();
     msgIndex = (msgIndex + 1) % messages.length;
-    bubble.innerHTML = messages[msgIndex];
+    renderMessage();
     bubble.classList.remove("dg-pop");
     void bubble.offsetWidth; // アニメーションを再生し直す
     bubble.classList.add("dg-pop");
-  });
-
-  // ---- 今週の学習グラフ（月曜はじまり） ----
-  // 曜日の真上に棒を立て、数値は棒の直上。今日は橙色のみ（タグなし）、未来の曜日は棒なし。
-  const dow = keyToDate(today).getDay(); // 0=日 … 6=土
-  const monday = addDays(today, -((dow + 6) % 7));
-  const labels = ["月", "火", "水", "木", "金", "土", "日"];
-  const days = labels.map((label, i) => {
-    const key = addDays(monday, i);
-    const future = key > today;
-    const value = future ? null : (key === today ? todayCount : (typeof state.daily[key] === "number" ? state.daily[key] : 0));
-    return { key, label, future, value, isToday: key === today };
-  });
-  const elapsed = days.filter(d => !d.future);
-  const weekTotal = elapsed.reduce((a, d) => a + d.value, 0);
-  const avg = elapsed.length ? weekTotal / elapsed.length : 0;
-  const scale = Math.max(DAILY_QUESTIONS, ...elapsed.map(d => d.value), 1);
-
-  $("#dg-week-total").textContent = `今週 ${weekTotal}問`;
-  const chart = $("#dg-week-chart");
-  days.forEach(d => {
-    const col = document.createElement("div");
-    col.className = "dg-week-col" + (d.isToday ? " dg-today" : "") + (d.future ? " dg-future" : "");
-    const val = document.createElement("div");
-    val.className = "dg-week-val";
-    val.textContent = d.future ? "" : String(d.value);
-    const bar = document.createElement("div");
-    bar.className = "dg-week-bar";
-    bar.style.height = (d.future || d.value === 0 ? 0 : d.value / scale * CHART_PLOT) + "px";
-    const lab = document.createElement("div");
-    lab.className = "dg-week-label";
-    lab.textContent = d.label;
-    col.appendChild(val);
-    col.appendChild(bar);
-    col.appendChild(lab);
-    chart.appendChild(col);
-  });
-  // 平均線（今週ここまでの平均。記録がまだ無い週は出さない）
-  if (weekTotal > 0) {
-    const line = $("#dg-week-avg");
-    line.hidden = false;
-    // 軸線は下から28px（曜日ラベル22px＋下padding6px）の位置にある
-    line.style.bottom = (28 + avg / scale * CHART_PLOT) + "px";
-    line.querySelector("span").textContent = `平均${parseFloat((Math.round(avg * 10) / 10).toFixed(1))}問`;
-  }
+  };
+  // キャラをタップしても、吹き出しをタップしても次のセリフへ
+  $("#dg-home-guard-btn").addEventListener("click", nextMessage);
+  bubble.addEventListener("click", nextMessage);
 
   // ---- 門番と勉強した時間（実測。dg-log の合格記録から集計） ----
   // 練習モードの合格は除く。1回あたりの上限（5分）は記録時に domain.js が適用済み
@@ -119,8 +82,6 @@
     passes: list.length,
     seconds: list.reduce((a, g) => a + g.seconds, 0)
   });
-  const studyToday = sumStudy(gates.filter(g => g.day === today));
-  const studyWeek = sumStudy(gates.filter(g => g.day >= monday && g.day <= today));
   // 秒数を「○秒」「○分」「○分○秒」に整える
   function formatSeconds(sec) {
     const s = Math.round(sec);
@@ -128,6 +89,32 @@
     const m = Math.floor(s / 60), r = s % 60;
     return r ? `${m}分${r}秒` : `${m}分`;
   }
+  // グラフの棒の上に出す短い時間表記（分:秒）
+  function formatClock(sec) {
+    const s = Math.round(sec);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  // ---- 今週の学習グラフ（月曜はじまり。B案 目標ライン型＋問題数／時間切替） ----
+  const dow = keyToDate(today).getDay(); // 0=日 … 6=土
+  const monday = addDays(today, -((dow + 6) % 7));
+  const labels = ["月", "火", "水", "木", "金", "土", "日"];
+  const days = labels.map((label, i) => {
+    const key = addDays(monday, i);
+    const future = key > today;
+    const questions = future ? null
+      : (key === today ? todayCount : (typeof state.daily[key] === "number" ? state.daily[key] : 0));
+    const seconds = future ? null
+      : gates.filter(g => g.day === key).reduce((a, g) => a + g.seconds, 0);
+    return { key, label, future, questions, seconds, isToday: key === today };
+  });
+  const elapsed = days.filter(d => !d.future);
+  const weekTotal = elapsed.reduce((a, d) => a + d.questions, 0);
+  const weekSeconds = elapsed.reduce((a, d) => a + d.seconds, 0);
+
+  // 勉強時間カード（今日・今週）
+  const studyToday = sumStudy(gates.filter(g => g.day === today));
+  const studyWeek = sumStudy(gates.filter(g => g.day >= monday && g.day <= today));
   $("#dg-study-today").textContent = formatSeconds(studyToday.seconds);
   $("#dg-study-passes").textContent = String(studyToday.passes);
   $("#dg-study-questions").textContent = String(todayCount);
@@ -135,6 +122,79 @@
     ? String(Math.round(studyToday.seconds / studyToday.passes)) : "—";
   $("#dg-study-week-time").textContent = formatSeconds(studyWeek.seconds);
   $("#dg-study-week-detail").textContent = `門${studyWeek.passes}回・${weekTotal}問`;
+
+  const chart = $("#dg-week-chart");
+  const goalLine = $("#dg-week-goal");
+  const weekTag = $("#dg-week-tag");
+  function renderWeek(mode) {
+    const isTime = mode === "time";
+    chart.querySelectorAll(".dg-week-col").forEach(el => el.remove());
+    // 問題数は目標ラインの上に余白が残るスケール、時間は最大値＋余白
+    const maxVal = Math.max(0, ...elapsed.map(d => isTime ? d.seconds : d.questions));
+    const scale = isTime ? Math.max(maxVal * 1.15, 60) : Math.max(DAILY_QUESTIONS * 1.2, maxVal);
+    days.forEach(d => {
+      const value = isTime ? d.seconds : d.questions;
+      const col = document.createElement("div");
+      col.className = "dg-week-col" + (d.isToday ? " dg-today" : "") + (d.future ? " dg-future" : "");
+      const val = document.createElement("div");
+      val.className = "dg-week-val" + (isTime ? " dg-week-val-time" : "");
+      val.textContent = d.future ? "" : (isTime ? formatClock(value) : String(value));
+      const plot = document.createElement("div");
+      plot.className = "dg-week-plot";
+      if (d.future) {
+        const track = document.createElement("div");
+        track.className = "dg-week-track";
+        plot.appendChild(track);
+      } else {
+        const bar = document.createElement("div");
+        bar.className = "dg-week-bar"
+          + (!isTime && value >= DAILY_QUESTIONS ? " dg-done" : "")
+          + (value > 0 ? " dg-has" : "");
+        bar.style.height = (value / scale * 100) + "%";
+        plot.appendChild(bar);
+      }
+      const lab = document.createElement("div");
+      lab.className = "dg-week-label";
+      lab.textContent = d.isToday ? `${d.label}・今日` : d.label;
+      col.appendChild(val);
+      col.appendChild(plot);
+      col.appendChild(lab);
+      chart.appendChild(col);
+    });
+    // 目標ラインと「あと○問！」タグは問題数表示のときだけ
+    goalLine.hidden = isTime;
+    weekTag.hidden = isTime;
+    if (!isTime) {
+      goalLine.style.setProperty("--dg-goal-ratio", String(DAILY_QUESTIONS / scale));
+      const todayIndex = days.findIndex(d => d.isToday);
+      weekTag.textContent = remaining > 0 ? `あと${remaining}問！` : "目標クリア！";
+      weekTag.style.left = `calc(8px + (100% - 16px) * ${(todayIndex + 0.5) / 7})`;
+      weekTag.style.transform = todayIndex === 0 ? "translateX(-18%)"
+        : todayIndex === 6 ? "translateX(-82%)" : "translateX(-50%)";
+    }
+    const avgQ = elapsed.length ? weekTotal / elapsed.length : 0;
+    const avgS = elapsed.length ? weekSeconds / elapsed.length : 0;
+    $("#dg-week-total").textContent = isTime
+      ? `今週 ${formatSeconds(weekSeconds)}・平均${formatSeconds(avgS)}`
+      : `今週 ${weekTotal}問・平均${parseFloat((Math.round(avgQ * 10) / 10).toFixed(1))}問`;
+    $("#dg-week-legend").innerHTML = isTime
+      ? '<span class="dg-week-sw dg-week-sw-today"></span>今日（途中）　時間は分:秒'
+      : '<span class="dg-week-sw dg-week-sw-done"></span>目標達成　<span class="dg-week-sw dg-week-sw-undone"></span>未達　斜線=今日（途中）';
+    const tabQ = $("#dg-week-tab-q"), tabT = $("#dg-week-tab-t");
+    tabQ.classList.toggle("on", !isTime);
+    tabT.classList.toggle("on", isTime);
+    tabQ.setAttribute("aria-selected", String(!isTime));
+    tabT.setAttribute("aria-selected", String(isTime));
+  }
+  renderWeek("questions");
+  $("#dg-week-tab-q").addEventListener("click", () => {
+    if (window.DGSound) window.DGSound.tap();
+    renderWeek("questions");
+  });
+  $("#dg-week-tab-t").addEventListener("click", () => {
+    if (window.DGSound) window.DGSound.tap();
+    renderWeek("time");
+  });
 
   // ---- 設定（ゲート側と共通） ----
   const needSel = document.getElementById("dg-need");

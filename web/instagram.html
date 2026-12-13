@@ -21,7 +21,7 @@
 
   <!-- Stories風プロフィール行 -->
   <div class="dg-ig-profile">
-    <div class="dg-ig-avatar"><div class="dg-ig-avatar-inner"><img src="assets/monban-icon.png" alt=""></div></div>
+    <a class="dg-ig-avatar" href="home.html" title="ホームに戻る" aria-label="ホームに戻る"><div class="dg-ig-avatar-inner"><img src="assets/monban-icon.png" alt=""></div></a>
     <div>
       <div class="dg-ig-name">ドパガキ門番</div>
       <div class="dg-ig-sub">Instagramの門・数学</div>
@@ -29,11 +29,13 @@
     <a id="dg-ig-close" href="home.html" title="ホームに戻る" aria-label="ホームに戻る">×</a>
   </div>
 
-  <!-- 門番＋吹き出し＋進捗チップ -->
+  <!-- 門番＋吹き出し＋進捗チップ（吹き出しとチップはキャラ右のカラムに縦積み） -->
   <div class="dg-ig-hero">
     <img id="dg-ig-guard" src="assets/monban-question.png" alt="門番">
-    <div id="dg-ig-bubble" role="status" aria-live="polite"></div>
-    <div id="dg-ig-status">正解 0/3</div>
+    <div class="dg-ig-side">
+      <div id="dg-ig-bubble" role="status" aria-live="polite"></div>
+      <div id="dg-ig-status">正解 0/3</div>
+    </div>
   </div>
 
   <!-- 問題カード（回答後は解説もここに出る） -->

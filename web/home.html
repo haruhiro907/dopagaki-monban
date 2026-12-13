@@ -62,7 +62,7 @@
       <button id="dg-home-guard-btn" type="button" aria-label="門番に話しかける" title="タップしてみて">
         <img id="dg-home-guard" src="assets/monban-normal.png" alt="門番">
       </button>
-      <div id="dg-home-bubble" role="status" aria-live="polite"></div>
+      <button id="dg-home-bubble" type="button" aria-label="門番のセリフ。タップで次のセリフ" aria-live="polite"></button>
       <div class="dg-hero-today">
         <div class="dg-hero-today-row"><span>今日の学習</span><span id="dg-home-today-text">0/20問</span></div>
         <div id="dg-home-track"><i></i></div>
@@ -130,15 +130,23 @@
       </div>
     </section>
 
-    <!-- 今週の学習グラフ -->
+    <!-- 今週の学習グラフ（B案 目標ライン型。問題数／時間の切替付き） -->
     <section class="dg-card">
-      <div class="dg-card-head">
+      <div class="dg-card-head dg-week-head">
         <span class="dg-card-title">今週の学習</span>
-        <span id="dg-week-total"></span>
+        <div class="dg-week-tabs" role="tablist" aria-label="今週の学習の表示切替">
+          <button type="button" id="dg-week-tab-q" class="dg-week-tab on" role="tab" aria-selected="true">問題数</button>
+          <button type="button" id="dg-week-tab-t" class="dg-week-tab" role="tab" aria-selected="false">時間</button>
+        </div>
       </div>
       <div id="dg-week-chart">
-        <div id="dg-week-avg" hidden><span></span></div>
+        <div id="dg-week-goal" hidden><span>目標20問</span></div>
+        <div id="dg-week-tag" hidden></div>
         <!-- 曜日ごとの棒は home.js が生成する -->
+      </div>
+      <div class="dg-week-foot">
+        <span id="dg-week-legend"></span>
+        <span id="dg-week-total"></span>
       </div>
     </section>
   </main>
