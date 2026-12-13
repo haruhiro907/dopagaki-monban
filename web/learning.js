@@ -121,7 +121,7 @@
       const inReview = new Set(myReview);
       pool = g.repo().findByLevel("all").filter(x => inReview.has(x.key));
     }
-    const picked = R.pickItem(pool, myReview);
+    const picked = R.pickItem(pool, myReview, Math.random, DG.stats.items, new Date()); // 問題ごとの記録も出題に使う
     if (!picked) return null;
     const { item, fromReview } = picked;
     const q = {
