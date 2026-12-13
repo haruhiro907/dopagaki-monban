@@ -34,8 +34,9 @@
 // "dg-meta"：テスターの識別（初回起動時に作る。名前などとは結びつかないランダムなID）
 // { version: 1, uid: "3f2a…", createdAt: "2026-12-11T…" }
 //
-// "dg-settings"：設定（問題数・難易度）。home.js などもこのキーを直接読んでいる
-// { need: 3, level: "all" }     // need は 1〜5、level は "all" か 1 / 3 / 5
+// "dg-settings"：設定（問題数・難易度・テーマ・効果音・チュートリアル既読）。home.js などもこのキーを直接読んでいる
+// { need: 3, level: "all", theme: "dark", sound: true, tutorialSeen: false }
+//   need は 1〜5、level は "all" か 1 / 3 / 5、theme は "dark"（初期値）か "light"、sound は効果音ON/OFF（初期値はON）
 //
 // 容量がいっぱいで保存に失敗したときは、ログの古いほうから半分ずつ消して空けてから保存し直す。
 // 閲覧した動画の URL やタイトルは保存しない。
@@ -151,13 +152,16 @@
 
   // 旧形式 "basic"/"intermediate" が保存されていたら 1/3 に読み替える
   DG.normalizeSettings = (s) => {
-    const out = { need: 3, level: "all" };
+    const out = { need: 3, level: "all", theme: "dark", sound: true, tutorialSeen: false };
     if (!isObj(s)) return out;
     if ([1, 2, 3, 4, 5].includes(Number(s.need))) out.need = Number(s.need);
     if (s.level === "basic") out.level = 1;
     else if (s.level === "intermediate") out.level = 3;
     else if (s.level === "all") out.level = "all";
     else if ([1, 3, 5].includes(Number(s.level))) out.level = Number(s.level);
+    if (s.theme === "light") out.theme = "light";
+    if (s.sound === false) out.sound = false;
+    if (s.tutorialSeen === true) out.tutorialSeen = true;
     return out;
   };
 

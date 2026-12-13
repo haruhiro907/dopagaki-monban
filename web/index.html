@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <meta name="theme-color" content="#0d0d14">
+<script src="theme.js"></script>
 <link rel="icon" type="image/png" href="assets/monban-icon.png">
 <link rel="apple-touch-icon" href="assets/monban-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -38,6 +39,18 @@
             <option value="1">レベル1（小学生）</option>
             <option value="3">レベル3（中学生）</option>
             <option value="5">レベル5（高校生）</option>
+          </select>
+        </label>
+        <label>表示テーマ
+          <select id="dg-theme">
+            <option value="dark" selected>ダーク</option>
+            <option value="light">ライト</option>
+          </select>
+        </label>
+        <label>効果音
+          <select id="dg-sound">
+            <option value="on" selected>ON</option>
+            <option value="off">OFF</option>
           </select>
         </label>
         <p id="dg-note">クイズに合格すると、ショートカットが開いてYouTubeに戻れます。合格から30分間はゲートが出ません。開かない場合は、ショートカット「dg-pass」を手動で実行してください。</p>
@@ -95,6 +108,7 @@
     </div>
   </div>
 </div>
+<script src="sound.js"></script>
 <script src="gate.js"></script>
 <script src="domain.js"></script>
 <script src="storage.js"></script>

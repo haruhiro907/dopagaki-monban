@@ -59,6 +59,7 @@
   let msgIndex = 0;
   bubble.innerHTML = messages[0];
   $("#dg-home-guard-btn").addEventListener("click", () => {
+    if (window.DGSound) window.DGSound.tap();
     msgIndex = (msgIndex + 1) % messages.length;
     bubble.innerHTML = messages[msgIndex];
     bubble.classList.remove("dg-pop");
@@ -145,4 +146,131 @@
   }
   needSel.onchange = () => { settings.need = Number(needSel.value); saveSettings(); };
   levelSel.onchange = () => { settings.level = levelSel.value === "all" ? "all" : Number(levelSel.value); saveSettings(); };
+
+  // ---- 表示テーマ（ライト／ダーク。全ページ共通。反映は theme.js） ----
+  const themeSel = document.getElementById("dg-theme");
+  if (themeSel) {
+    themeSel.value = settings.theme === "light" ? "light" : "dark";
+    themeSel.onchange = () => {
+      settings.theme = themeSel.value === "light" ? "light" : "dark";
+      saveSettings();
+      if (window.DGTheme) window.DGTheme.apply(settings.theme);
+    };
+  }
+
+  // ---- 効果音（ON/OFF。全ページ共通。鳴らすのは sound.js） ----
+  const soundSel = document.getElementById("dg-sound");
+  if (soundSel) {
+    soundSel.value = settings.sound === false ? "off" : "on";
+    soundSel.onchange = () => {
+      settings.sound = soundSel.value !== "off";
+      saveSettings();
+      if (settings.sound && window.DGSound) window.DGSound.correct(); // ONにしたとき試し鳴らし
+    };
+  }
+
+  // ---- チュートリアル（ホーム初回表示時だけ。設定から再表示できる） ----
+  // 最後まで見るかスキップしたら tutorialSeen を保存して、次からは出さない。
+  const TUTORIAL_STEPS = [
+    {
+      img: "assets/monban-normal.png",
+      title: '<img class="dg-tutorial-logo" src="assets/title-logo.png" alt="ドパガキ門番">とは？',
+      body: "SNSを開く前に、門番が立ちはだかる。<br>クイズに答えて門を開けないと、先に進めないぞ。"
+    },
+    {
+      img: "assets/monban-question.png",
+      title: "門は3つある",
+      body: '<div class="dg-tutorial-gates">' +
+        '<div><span>YouTube</span><span class="dg-subj">英単語</span></div>' +
+        '<div><span>Instagram</span><span class="dg-subj">数学</span></div>' +
+        '<div><span>TikTok</span><span class="dg-subj">理科・社会</span></div></div>'
+    },
+    {
+      img: "assets/monban-correct.png",
+      title: "3問正解で通過！",
+      body: "クイズに3問正解すると門が開いて、SNSを開ける。<br>合格から30分間は門が出ないぞ。"
+    },
+    {
+      img: "assets/monban-pass.png",
+      title: "ホームで記録が見える",
+      body: "門番と勉強した時間、ポイント、連続記録は<br>このホームで確認できる。毎日積み上げよう！"
+    }
+  ];
+  const tutorial = document.getElementById("dg-tutorial");
+  if (tutorial) {
+    const tGuard = document.getElementById("dg-tutorial-guard");
+    const tLabel = document.getElementById("dg-tutorial-step-label");
+    const tTitle = document.getElementById("dg-tutorial-title");
+    const tBody = document.getElementById("dg-tutorial-body");
+    const tDots = document.getElementById("dg-tutorial-dots");
+    const tSkip = document.getElementById("dg-tutorial-skip");
+    const tNext = document.getElementById("dg-tutorial-next");
+    let tIndex = 0;
+    TUTORIAL_STEPS.forEach(() => tDots.appendChild(document.createElement("i")));
+    const renderStep = () => {
+      const step = TUTORIAL_STEPS[tIndex];
+      tGuard.src = step.img;
+      tLabel.textContent = `${tIndex + 1} / ${TUTORIAL_STEPS.length}`;
+      tTitle.innerHTML = step.title;
+      tBody.innerHTML = step.body;
+      Array.prototype.forEach.call(tDots.children, (dot, i) => {
+        dot.className = i === tIndex ? "on" : "";
+      });
+      tNext.textContent = tIndex === TUTORIAL_STEPS.length - 1 ? "はじめる！" : "次へ";
+    };
+    const closeTutorial = () => {
+      tutorial.hidden = true;
+      document.documentElement.style.overflow = "";
+      if (!settings.tutorialSeen) {
+        settings.tutorialSeen = true;
+        saveSettings();
+      }
+    };
+    const openTutorial = () => {
+      tIndex = 0;
+      renderStep();
+      tutorial.hidden = false;
+      document.documentElement.style.overflow = "hidden";
+      /* 「次へ」だけ自動フォーカスすると輪郭が出て「スキップ」と見た目が揃わないため付けない */
+    };
+    tNext.addEventListener("click", () => {
+      if (window.DGSound) window.DGSound.tap();
+      if (tIndex < TUTORIAL_STEPS.length - 1) { tIndex++; renderStep(); }
+      else closeTutorial();
+    });
+    tSkip.addEventListener("click", () => {
+      if (window.DGSound) window.DGSound.tap();
+      closeTutorial();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!tutorial.hidden && e.key === "Escape") closeTutorial();
+    });
+    const reopen = document.getElementById("dg-tutorial-open");
+    if (reopen) reopen.addEventListener("click", () => {
+      if (window.DGSound) window.DGSound.tap();
+      const panel = document.getElementById("dg-settings");
+      if (panel) panel.removeAttribute("open");
+      openTutorial();
+    });
+    if (!settings.tutorialSeen) openTutorial();
+  }
+
+  // ---- 操作音（設定ギア・門を開く） ----
+  const settingsPanel = document.getElementById("dg-settings");
+  if (settingsPanel) {
+    settingsPanel.addEventListener("toggle", () => {
+      if (settingsPanel.open && window.DGSound) window.DGSound.tap(); // 設定を開くときだけ
+    });
+  }
+  document.querySelectorAll(".dg-plat-start").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      if (!window.DGSound || !window.DGSound.enabled()) return; // OFF時は即遷移
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      // 遷移で音が途切れないよう、鳴らしてから少し待って門へ進む
+      e.preventDefault();
+      window.DGSound.gateOpen();
+      const href = a.getAttribute("href");
+      setTimeout(() => { location.href = href; }, 320);
+    });
+  });
 })();

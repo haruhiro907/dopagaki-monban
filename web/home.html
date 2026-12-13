@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <meta name="theme-color" content="#0d0d14">
+<script src="theme.js"></script>
 <link rel="icon" type="image/png" href="assets/monban-icon.png">
 <link rel="apple-touch-icon" href="assets/monban-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -37,6 +38,19 @@
             <option value="5">レベル5（高校生）</option>
           </select>
         </label>
+        <label>表示テーマ
+          <select id="dg-theme">
+            <option value="dark" selected>ダーク</option>
+            <option value="light">ライト</option>
+          </select>
+        </label>
+        <label>効果音
+          <select id="dg-sound">
+            <option value="on" selected>ON</option>
+            <option value="off">OFF</option>
+          </select>
+        </label>
+        <button id="dg-tutorial-open" type="button">チュートリアルをもう一度見る</button>
         <p id="dg-note">設定はゲート画面と共通です。次にクイズを開いたときから反映されます。</p>
       </div>
     </details>
@@ -77,17 +91,14 @@
     <section class="dg-card dg-study">
       <div class="dg-card-head">
         <span class="dg-card-title">今日、門番と勉強した時間</span>
-        <span class="dg-study-sub">実測</span>
       </div>
       <div class="dg-study-main"><span class="dg-study-num" id="dg-study-today">0秒</span></div>
-      <div class="dg-study-est">SNSを開く前に立ち止まって、勉強に変えた時間</div>
       <div class="dg-study-grid">
         <div class="dg-study-cell"><div class="dg-study-label">立ち止まった</div><div class="dg-study-val"><span id="dg-study-passes">0</span><span class="dg-study-unit">回</span></div></div>
         <div class="dg-study-cell"><div class="dg-study-label">解いた問題</div><div class="dg-study-val"><span id="dg-study-questions">0</span><span class="dg-study-unit">問</span></div></div>
         <div class="dg-study-cell"><div class="dg-study-label">1回平均</div><div class="dg-study-val"><span id="dg-study-avg">—</span><span class="dg-study-unit">秒</span></div></div>
       </div>
       <div class="dg-study-week"><span>今週は <b id="dg-study-week-time">0秒</b> 勉強した</span><span id="dg-study-week-detail">門0回・0問</span></div>
-      <p class="dg-study-note">※門が開いてから合格までの実測時間です（1回5分まで、練習モードは除く）。</p>
     </section>
 
     <!-- 門番の持ち場: どのSNSの門番か＋担当教科 -->
@@ -96,7 +107,6 @@
       <div class="dg-plat-body">
         <div class="dg-plat-top">
           <span class="dg-plat-name">YouTube</span><span class="dg-subj">英単語</span>
-          <span class="dg-plat-badge dg-on">有効</span>
         </div>
         <a class="dg-plat-start" href="index.html">門を開く ▶</a>
       </div>
@@ -106,7 +116,6 @@
       <div class="dg-plat-body">
         <div class="dg-plat-top">
           <span class="dg-plat-name">Instagram</span><span class="dg-subj">数学</span>
-          <span class="dg-plat-badge dg-on">有効</span>
         </div>
         <a class="dg-plat-start" href="instagram.html">門を開く ▶</a>
       </div>
@@ -116,7 +125,6 @@
       <div class="dg-plat-body">
         <div class="dg-plat-top">
           <span class="dg-plat-name">TikTok</span><span class="dg-subj">理科・社会</span>
-          <span class="dg-plat-badge dg-on">有効</span>
         </div>
         <a class="dg-plat-start" href="tiktok.html">門を開く ▶</a>
       </div>
@@ -134,7 +142,23 @@
       </div>
     </section>
   </main>
+
+  <!-- チュートリアル（ホーム初回表示時。設定から再表示できる） -->
+  <div id="dg-tutorial" hidden>
+    <div class="dg-tutorial-box" role="dialog" aria-modal="true" aria-labelledby="dg-tutorial-title">
+      <img id="dg-tutorial-guard" src="assets/monban-normal.png" alt="門番">
+      <div id="dg-tutorial-step-label"></div>
+      <h2 id="dg-tutorial-title"></h2>
+      <div id="dg-tutorial-body"></div>
+      <div id="dg-tutorial-dots" aria-hidden="true"></div>
+      <div class="dg-tutorial-btns">
+        <button id="dg-tutorial-skip" type="button">スキップ</button>
+        <button id="dg-tutorial-next" type="button">次へ</button>
+      </div>
+    </div>
+  </div>
 </div>
+<script src="sound.js"></script>
 <script src="domain.js"></script>
 <script src="storage.js"></script>
 <script src="home.js"></script>

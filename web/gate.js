@@ -93,7 +93,7 @@
 
   // ---- 設定（問題数・難易度） ----
   // level は "all" | 1 | 3 | 5。旧形式 "basic"/"intermediate" が保存されていたら 1/3 に読み替える。
-  DG.settings = { need: 3, level: "all" };
+  DG.settings = { need: 3, level: "all", theme: "dark", sound: true, tutorialSeen: false };
   DG.loadSettings = () => {
     try {
       const s = JSON.parse(localStorage.getItem("dg-settings") || "{}");
@@ -101,6 +101,9 @@
       if (s.level === "basic") DG.settings.level = 1;
       else if (s.level === "intermediate") DG.settings.level = 3;
       else if (s.level === "all" || [1, 3, 5].includes(Number(s.level))) DG.settings.level = s.level === "all" ? "all" : Number(s.level);
+      if (s.theme === "light") DG.settings.theme = "light";
+      if (s.sound === false) DG.settings.sound = false;
+      if (s.tutorialSeen === true) DG.settings.tutorialSeen = true;
     } catch (e) {}
   };
   DG.saveSettings = () => {
@@ -284,6 +287,7 @@
       if (locked) return; locked = true; answered = true;
       if (c === q.ja) {
         btn.classList.add("ok", "pop"); correct++;
+        if (window.DGSound) window.DGSound.correct(); // 正解の効果音
         DG.state.todayCount += 1;
         // 日次記録（ホーム画面の週間グラフ用）。練習モードの正解も学習量として数える
         const dk = DG.today();
@@ -308,6 +312,7 @@
         }, 1500);
       } else {
         btn.classList.add("ng"); setGuard("wrong");
+        if (window.DGSound) window.DGSound.wrong(); // 不正解の効果音
         [...document.querySelectorAll(".dg-choice")].find(x => x.textContent === q.ja).classList.add("ok");
         if (!DG.state.review.includes(q.en)) DG.state.review.push(q.en);
         $("#dg-feedback").textContent = `不正解… 正解は「${q.ja}」`;
@@ -315,11 +320,12 @@
         DG.store.save(); renderStats(); renderStudyBar();
         // 不正解時のみ「次へ」ボタンで進む（解説を読む時間を確保する）
         const nx = $("#dg-next"); nx.hidden = false;
-        nx.onclick = () => { locked = false; q = DG.nextQuestion(); render(); };
+        nx.onclick = () => { if (window.DGSound) window.DGSound.tap(); locked = false; q = DG.nextQuestion(); render(); };
       }
     }
     function ready() {
       passed = true;
+      if (window.DGSound) window.DGSound.pass(); // 合格の効果音
       DG.finishGate(); // 実測時間を dg-log に記録（1回5分で打ち切り）
       recordOpen = false;
       $("#dg-bar i").style.width = "100%";
@@ -335,6 +341,7 @@
       const s = $("#dg-skip");
       s.hidden = false; s.textContent = "広告をスキップ ▶";
       s.onclick = () => {
+        if (window.DGSound) window.DGSound.gateOpen(); // 門を開いてYouTubeへ
         if (DG.state.lastDate !== DG.today()) {
           const y = DG.dayKey(new Date(Date.now() - 864e5));
           DG.state.streak = DG.state.lastDate === y ? DG.state.streak + 1 : 1;
@@ -347,7 +354,7 @@
       };
       // 合格後の再挑戦はポイントなしの練習モード
       const p = $("#dg-practice"); p.hidden = false;
-      p.onclick = () => DG.restart(true);
+      p.onclick = () => { if (window.DGSound) window.DGSound.tap(); DG.restart(true); };
     }
     DG.restart = (asPractice) => {
       if (advanceTimer) { clearTimeout(advanceTimer); advanceTimer = null; }
@@ -364,13 +371,14 @@
     function openTip() {
       const tip = currentTip();
       if (!tip) return;
+      if (window.DGSound) window.DGSound.tap();
       $("#dg-tip-word").textContent = q.en;
       $("#dg-tip-text").textContent = tip;
       $("#dg-tip-modal").hidden = false;
     }
     $("#dg-sb-tip").onclick = openTip;
     $("#dg-ex-tip").onclick = openTip;
-    $("#dg-tip-close").onclick = () => { $("#dg-tip-modal").hidden = true; };
+    $("#dg-tip-close").onclick = () => { if (window.DGSound) window.DGSound.tap(); $("#dg-tip-modal").hidden = true; };
     $("#dg-tip-modal").addEventListener("click", (e) => {
       if (e.target.id === "dg-tip-modal") e.currentTarget.hidden = true;
     });
@@ -389,6 +397,30 @@
     levelSel.value = DG.settings.level;
     needSel.onchange = () => { DG.settings.need = Number(needSel.value); DG.saveSettings(); DG.restart(); };
     levelSel.onchange = () => { DG.settings.level = levelSel.value === "all" ? "all" : Number(levelSel.value); DG.saveSettings(); DG.restart(); };
+    const themeSel = document.getElementById("dg-theme");
+    if (themeSel) {
+      themeSel.value = DG.settings.theme === "light" ? "light" : "dark";
+      themeSel.onchange = () => {
+        DG.settings.theme = themeSel.value === "light" ? "light" : "dark";
+        DG.saveSettings();
+        if (window.DGTheme) window.DGTheme.apply(DG.settings.theme);
+      };
+    }
+    const soundSel = document.getElementById("dg-sound");
+    if (soundSel) {
+      soundSel.value = DG.settings.sound === false ? "off" : "on";
+      soundSel.onchange = () => {
+        DG.settings.sound = soundSel.value !== "off";
+        DG.saveSettings();
+        if (DG.settings.sound && window.DGSound) window.DGSound.correct(); // ONにしたとき試し鳴らし
+      };
+    }
+    const settingsPanel = document.getElementById("dg-settings");
+    if (settingsPanel) {
+      settingsPanel.addEventListener("toggle", () => {
+        if (settingsPanel.open && window.DGSound) window.DGSound.tap(); // 設定を開くときだけ
+      });
+    }
     DG.start();
   };
 

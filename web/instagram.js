@@ -80,7 +80,7 @@
   };
 
   // ---- 設定（問題数・難易度。YouTube版・ホームと共通） ----
-  DG.settings = { need: 3, level: "all" };
+  DG.settings = { need: 3, level: "all", theme: "dark", sound: true, tutorialSeen: false };
   DG.loadSettings = () => {
     try {
       const s = JSON.parse(localStorage.getItem("dg-settings") || "{}");
@@ -88,6 +88,9 @@
       if (s.level === "basic") DG.settings.level = 1;
       else if (s.level === "intermediate") DG.settings.level = 3;
       else if (s.level === "all" || [1, 3, 5].includes(Number(s.level))) DG.settings.level = s.level === "all" ? "all" : Number(s.level);
+      if (s.theme === "light") DG.settings.theme = "light";
+      if (s.sound === false) DG.settings.sound = false;
+      if (s.tutorialSeen === true) DG.settings.tutorialSeen = true;
     } catch (e) {}
   };
   DG.mathPool = () => {
@@ -271,6 +274,7 @@
       if (locked) return; locked = true;
       if (c.ok) {
         btn.classList.add("ok", "pop"); correct++;
+        if (window.DGSound) window.DGSound.correct(); // 正解の効果音
         DG.state.todayCount += 1;
         // 日次記録（ホーム画面の週間グラフ用）。練習モードの正解も学習量として数える
         const dk = DG.today();
@@ -294,6 +298,7 @@
         }, 1500);
       } else {
         btn.classList.add("ng"); setGuard("wrong");
+        if (window.DGSound) window.DGSound.wrong(); // 不正解の効果音
         markCorrectChoice();
         DG.addReview(q.id);
         say(`ちがうぞ。正解は「${q.answer}」だ`);
@@ -301,11 +306,12 @@
         DG.store.save(); renderHeart();
         // 不正解時のみ「次へ」ボタンで進む（解説を読む時間を確保する）
         const nx = $("#dg-ig-next"); nx.hidden = false;
-        nx.onclick = () => { q = DG.nextQuestion(); render(); };
+        nx.onclick = () => { if (window.DGSound) window.DGSound.tap(); q = DG.nextQuestion(); render(); };
       }
     }
     function ready() {
       passed = true;
+      if (window.DGSound) window.DGSound.pass(); // 合格の効果音
       finishRecord(); // 実測時間を dg-log に記録
       setGuard("pass");
       renderSegments();
@@ -318,6 +324,7 @@
       const p = $("#dg-ig-pass");
       p.hidden = false;
       p.onclick = () => {
+        if (window.DGSound) window.DGSound.gateOpen(); // 門を開いてInstagramへ
         if (DG.state.lastDate !== DG.today()) {
           const y = DG.dayKey(new Date(Date.now() - 864e5));
           DG.state.streak = DG.state.lastDate === y ? DG.state.streak + 1 : 1;
@@ -329,7 +336,7 @@
       };
       // 合格後の再挑戦はポイントなしの練習モード
       const pr = $("#dg-ig-practice"); pr.hidden = false;
-      pr.onclick = () => DG.restart(true);
+      pr.onclick = () => { if (window.DGSound) window.DGSound.tap(); DG.restart(true); };
     }
     DG.restart = (asPractice) => {
       if (advanceTimer) { clearTimeout(advanceTimer); advanceTimer = null; }
@@ -343,6 +350,7 @@
 
     // ハート＝復習リスト追加/解除トグル
     $("#dg-ig-heart").onclick = () => {
+      if (window.DGSound) window.DGSound.tap();
       const h = $("#dg-ig-heart");
       if (DG.inReview(q.id)) {
         DG.removeReview(q.id);
@@ -359,6 +367,7 @@
     // 「門番に返信…」欄タップ＝ヒント表示（2段階）
     $("#dg-ig-hint").onclick = () => {
       if (locked || passed) return;
+      if (window.DGSound) window.DGSound.tap();
       const hints = DG.hintsFor(q.item);
       hintStage = Math.min(hintStage + 1, hints.length);
       say(hints[hintStage - 1]);
@@ -366,6 +375,7 @@
     // 紙飛行機＝「わからない（答えを見る）」: 正解表示＋復習登録
     $("#dg-ig-send").onclick = () => {
       if (locked || passed) return; locked = true;
+      if (window.DGSound) window.DGSound.tap();
       markCorrectChoice();
       DG.addReview(q.id);
       setGuard("wrong");
@@ -373,7 +383,7 @@
       showExp();
       DG.store.save(); renderHeart();
       const nx = $("#dg-ig-next"); nx.hidden = false;
-      nx.onclick = () => { q = DG.nextQuestion(); render(); };
+      nx.onclick = () => { if (window.DGSound) window.DGSound.tap(); q = DG.nextQuestion(); render(); };
     };
 
     beginRecord(false); // 門が表示された時刻から実測開始
