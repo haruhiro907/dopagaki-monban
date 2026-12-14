@@ -3,6 +3,13 @@
    ウィンドウ風パネル、押すと沈む立体ボタン、小さめの角丸）＋門番キャラ。
    スマホ（iPhone）でそのまま開く、スクロールなし1画面構成。 */
 * { box-sizing: border-box; }
+:root {
+  /* iPhoneホーム画面からの全画面（standalone）表示用。通常のSafari表示では0 */
+  --dg-sat: env(safe-area-inset-top, 0px);
+  --dg-sab: env(safe-area-inset-bottom, 0px);
+  --dg-sal: env(safe-area-inset-left, 0px);
+  --dg-sar: env(safe-area-inset-right, 0px);
+}
 html, body { height: 100%; }
 body {
   margin: 0; background: #0d0d14; color: #fff;
@@ -10,7 +17,8 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 #dg-page {
-  max-width: 520px; margin: 0 auto; padding: 10px 12px;
+  max-width: 520px; margin: 0 auto;
+  padding: calc(10px + var(--dg-sat)) calc(12px + var(--dg-sar)) calc(10px + var(--dg-sab)) calc(12px + var(--dg-sal));
   height: 100dvh; display: flex; flex-direction: column; gap: 10px;
   overflow: hidden;
 }
@@ -220,7 +228,8 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
 /* ---- TIP拡大ポップアップ ---- */
 #dg-tip-modal {
   position: fixed; inset: 0; background: rgba(0, 0, 0, .72);
-  display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+  display: flex; align-items: center; justify-content: center; z-index: 50;
+  padding: calc(20px + var(--dg-sat)) calc(20px + var(--dg-sar)) calc(20px + var(--dg-sab)) calc(20px + var(--dg-sal));
 }
 #dg-tip-modal[hidden] { display: none; }
 .dg-tip-box {
@@ -257,7 +266,8 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
    ダークでは背景色がページと同色なので見た目は従来どおり。ライトではダーク帯になる（末尾のライト定義） */
 .dg-home-page > header {
   position: sticky; top: 0; z-index: 60;
-  margin: -10px -12px 9px; padding: 10px 12px;
+  margin: calc(-10px - var(--dg-sat)) calc(-12px - var(--dg-sar)) 9px calc(-12px - var(--dg-sal));
+  padding: calc(10px + var(--dg-sat)) calc(12px + var(--dg-sar)) 10px calc(12px + var(--dg-sal));
   background: #0d0d14;
 }
 
@@ -508,7 +518,8 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
    ダークでは背景色がページと同色なので見た目は従来どおり。ライトではダーク帯になる（末尾のライト定義） */
 .dg-home-page > header {
   position: sticky; top: 0; z-index: 60;
-  margin: -10px -12px 9px; padding: 10px 12px;
+  margin: calc(-10px - var(--dg-sat)) calc(-12px - var(--dg-sar)) 9px calc(-12px - var(--dg-sal));
+  padding: calc(10px + var(--dg-sat)) calc(12px + var(--dg-sar)) 10px calc(12px + var(--dg-sal));
   background: #0d0d14;
 }
 
@@ -654,7 +665,8 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
 
 /* ---- Instagram版ゲート（instagram.html）: Stories完全再現型（A案） ---- */
 #dg-page.dg-ig-page {
-  position: relative; padding: 16px 16px 18px; gap: 0;
+  position: relative; gap: 0;
+  padding: calc(16px + var(--dg-sat)) calc(16px + var(--dg-sar)) calc(18px + var(--dg-sab)) calc(16px + var(--dg-sal));
   background:
     radial-gradient(circle at 88% 8%, rgba(255, 79, 139, .62), transparent 34%),
     radial-gradient(circle at 5% 42%, rgba(123, 77, 255, .58), transparent 38%),
@@ -819,7 +831,7 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
 .dg-tt-head {
   position: absolute; top: 0; left: 0; right: 0; z-index: 5;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 16px 14px 10px;
+  padding: calc(16px + var(--dg-sat)) calc(14px + var(--dg-sar)) 10px calc(14px + var(--dg-sal));
   background: linear-gradient(180deg, rgba(13, 13, 20, .88), rgba(13, 13, 20, 0));
 }
 .dg-tt-chip {
@@ -865,7 +877,7 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
 /* 1画面目: 覚えるカード */
 .dg-tt-memorize {
   background: linear-gradient(180deg, #2b1d3a 0%, #1d1d2b 55%, #0d0d14 100%);
-  padding: 72px 20px 18px; align-items: center; text-align: center;
+  padding: calc(72px + var(--dg-sat)) calc(20px + var(--dg-sar)) calc(18px + var(--dg-sab)) calc(20px + var(--dg-sal)); align-items: center; text-align: center;
   overflow: hidden;
 }
 .dg-tt-step { align-self: flex-start; flex: none; }
@@ -914,7 +926,7 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
 .dg-tt-bg {
   flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative;
   background: linear-gradient(180deg, #123a3a 0%, #1d1d2b 55%, #0d0d14 100%);
-  padding: 64px 14px 0;
+  padding: calc(64px + var(--dg-sat)) calc(14px + var(--dg-sar)) 0 calc(14px + var(--dg-sal));
 }
 .dg-tt-stage {
   flex: 1; min-height: 0; display: flex; align-items: flex-end;
@@ -932,7 +944,7 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
 }
 /* 右レール: アバター（ホーム）・ハート（復習）・コメント（ヒント）・シェア（答え） */
 .dg-tt-rail {
-  position: absolute; right: 0; bottom: 6px; z-index: 2;
+  position: absolute; right: var(--dg-sar); bottom: calc(6px + var(--dg-sab)); z-index: 2;
   display: flex; flex-direction: column; align-items: center; gap: 16px;
 }
 .dg-tt-rail-ava {
@@ -951,7 +963,7 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
 .dg-tt-rail-btn.on svg { fill: #ff2e63; }
 .dg-tt-rail-btn.pop { animation: dg-heart-pop .32s ease-out; }
 .dg-tt-rail-btn:active { transform: scale(.94); }
-.dg-tt-bottom { flex: none; padding: 10px 4px 14px; }
+.dg-tt-bottom { flex: none; padding: 10px calc(4px + var(--dg-sar)) calc(14px + var(--dg-sab)) calc(4px + var(--dg-sal)); }
 .dg-tt-caption { font-size: 16px; line-height: 1.6; margin: 0 0 4px; text-shadow: 2px 2px 0 #000; }
 .dg-tt-tags { color: #9ad1ff; font-size: 13px; margin: 0 0 12px; }
 .dg-tt-exp {
@@ -1029,8 +1041,8 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
    「問題・選択肢・次へ」がスクロールなしで収まるようにする。
    色・フォント・世界観は変えない。大きい画面（高さ761px以上）は従来どおり。 */
 @media (max-height: 760px) {
-  #dg-page { padding: 8px 10px; gap: 8px; }
-  .dg-home-page > header { margin: -8px -10px 9px; padding: 8px 10px; }
+  #dg-page { padding: calc(8px + var(--dg-sat)) calc(10px + var(--dg-sar)) calc(8px + var(--dg-sab)) calc(10px + var(--dg-sal)); gap: 8px; }
+  .dg-home-page > header { margin: calc(-8px - var(--dg-sat)) calc(-10px - var(--dg-sar)) 9px calc(-10px - var(--dg-sal)); padding: calc(8px + var(--dg-sat)) calc(10px + var(--dg-sar)) 8px calc(10px + var(--dg-sal)); }
   .dg-home-page .dg-settings-panel { left: 10px; right: 10px; }
   #dg-gate { gap: 8px; }
 
@@ -1051,7 +1063,7 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
   #dg-next, #dg-practice { min-height: 42px; padding: 7px 20px; margin-top: 4px; font-size: 14px; }
 
   /* Instagramゲート: 吹き出しが問題カードに被らないようヒーローに最低高さを確保 */
-  #dg-page.dg-ig-page { padding: 12px 14px; }
+  #dg-page.dg-ig-page { padding: calc(12px + var(--dg-sat)) calc(14px + var(--dg-sar)) calc(12px + var(--dg-sab)) calc(14px + var(--dg-sal)); }
   .dg-ig-profile { margin-top: 10px; }
   .dg-ig-avatar { width: 38px; height: 38px; }
   .dg-ig-hero { min-height: 104px; margin-top: 2px; }
@@ -1071,8 +1083,8 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
   #dg-ig-heart, #dg-ig-send { font-size: 25px; }
 
   /* TikTokゲート: 覚える画面 */
-  .dg-tt-head { padding: 12px 12px 8px; }
-  .dg-tt-memorize { padding: 60px 18px 12px; }
+  .dg-tt-head { padding: calc(12px + var(--dg-sat)) calc(12px + var(--dg-sar)) 8px calc(12px + var(--dg-sal)); }
+  .dg-tt-memorize { padding: calc(60px + var(--dg-sat)) calc(18px + var(--dg-sar)) calc(12px + var(--dg-sab)) calc(18px + var(--dg-sal)); }
   .dg-tt-mem-char { width: 132px; max-height: 20dvh; }
   .dg-tt-mem-bubble { font-size: 14px; padding: 7px 11px; }
   .dg-tt-mem-card { margin-top: 10px; padding: 11px 14px; }
@@ -1084,7 +1096,7 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
   .dg-tt-chev { font-size: 22px; }
 
   /* TikTokゲート: 問題画面。吹き出しを通常フローに戻し、問題文・右レールと重ねない */
-  .dg-tt-bg { padding: 56px 13px 0; }
+  .dg-tt-bg { padding: calc(56px + var(--dg-sat)) calc(13px + var(--dg-sar)) 0 calc(13px + var(--dg-sal)); }
   .dg-tt-stage {
     flex-direction: column; align-items: center; justify-content: flex-end;
     padding-right: 50px;
@@ -1094,12 +1106,12 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
     max-width: 100%; font-size: 14px; padding: 7px 11px; flex: none;
   }
   .dg-tt-char { width: min(210px, 58vw); flex: 1 1 auto; min-height: 0; }
-  .dg-tt-rail { bottom: 2px; gap: 12px; }
+  .dg-tt-rail { bottom: calc(2px + var(--dg-sab)); gap: 12px; }
   .dg-tt-rail-ava { width: 44px; height: 44px; }
   .dg-tt-rail-ava img { width: 38px; height: 38px; }
   .dg-tt-rail-btn svg { width: 34px; height: 34px; }
   .dg-tt-rail-btn span { font-size: 11px; }
-  .dg-tt-bottom { padding: 8px 2px 10px; }
+  .dg-tt-bottom { padding: 8px calc(2px + var(--dg-sar)) calc(10px + var(--dg-sab)) calc(2px + var(--dg-sal)); }
   .dg-tt-caption { font-size: 15px; line-height: 1.5; }
   .dg-tt-tags { font-size: 12px; margin-bottom: 9px; }
   .dg-tt-exp { font-size: 13px; line-height: 1.55; padding: 8px 11px; margin-bottom: 9px; }
@@ -1145,7 +1157,7 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
   #dg-next, #dg-practice { min-height: 38px; }
 
   /* Instagramゲート */
-  #dg-page.dg-ig-page { padding: 10px 12px; }
+  #dg-page.dg-ig-page { padding: calc(10px + var(--dg-sat)) calc(12px + var(--dg-sar)) calc(10px + var(--dg-sab)) calc(12px + var(--dg-sal)); }
   .dg-ig-profile { margin-top: 8px; gap: 8px; }
   .dg-ig-avatar { width: 32px; height: 32px; }
   .dg-ig-name { font-size: 15px; }
@@ -1168,12 +1180,12 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
 
   /* TikTokゲート: 覚える画面。カードが長い場合はカード内だけスクロールし、
      ハートとスクロール誘導は常に見える位置に残す */
-  .dg-tt-head { padding: 10px 12px 6px; gap: 5px; }
+  .dg-tt-head { padding: calc(10px + var(--dg-sat)) calc(12px + var(--dg-sar)) 6px calc(12px + var(--dg-sal)); gap: 5px; }
   #dg-tt-close { font-size: 25px; padding: 2px 0 2px 2px; }
   .dg-tt-tab { font-size: 14px; }
   .dg-tt-tabs { gap: 11px; }
   .dg-tt-prog { font-size: 12px; padding: 2px 9px; }
-  .dg-tt-memorize { padding: 52px 16px 10px; }
+  .dg-tt-memorize { padding: calc(52px + var(--dg-sat)) calc(16px + var(--dg-sar)) calc(10px + var(--dg-sab)) calc(16px + var(--dg-sal)); }
   .dg-tt-mem-char { width: 98px; max-height: 15dvh; }
   .dg-tt-mem-bubble { font-size: 13px; padding: 6px 10px; }
   .dg-tt-mem-card {
@@ -1190,7 +1202,7 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
   .dg-tt-chev { font-size: 19px; }
 
   /* TikTokゲート: 問題画面 */
-  .dg-tt-bg { padding: 50px 12px 0; }
+  .dg-tt-bg { padding: calc(50px + var(--dg-sat)) calc(12px + var(--dg-sar)) 0 calc(12px + var(--dg-sal)); }
   .dg-tt-stage { padding-right: 44px; }
   .dg-tt-quiz-bubble { font-size: 13px; padding: 6px 10px; }
   .dg-tt-char { width: min(172px, 50vw); }
@@ -1199,7 +1211,7 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
   .dg-tt-rail-ava img { width: 27px; height: 27px; }
   .dg-tt-rail-btn svg { width: 24px; height: 24px; }
   .dg-tt-rail-btn span { font-size: 10px; }
-  .dg-tt-bottom { padding: 6px 2px 8px; }
+  .dg-tt-bottom { padding: 6px calc(2px + var(--dg-sar)) calc(8px + var(--dg-sab)) calc(2px + var(--dg-sal)); }
   .dg-tt-caption { font-size: 14px; line-height: 1.45; }
   .dg-tt-tags { margin-bottom: 7px; }
   .dg-tt-exp {
@@ -1222,7 +1234,8 @@ header { position: relative; display: flex; align-items: center; gap: 4px; flex:
 /* ---- チュートリアル（home.html 初回表示時のオーバーレイ） ---- */
 #dg-tutorial {
   position: fixed; inset: 0; background: rgba(0, 0, 0, .72);
-  display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+  display: flex; align-items: center; justify-content: center; z-index: 100;
+  padding: calc(20px + var(--dg-sat)) calc(20px + var(--dg-sar)) calc(20px + var(--dg-sab)) calc(20px + var(--dg-sal));
 }
 #dg-tutorial[hidden] { display: none; }
 .dg-tutorial-box {
