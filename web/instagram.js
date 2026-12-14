@@ -168,7 +168,7 @@
       item = pool.find(x => x[0] === id);
       if (item) fromReview = true;
     }
-    item = item || pool[Math.floor(Math.random() * pool.length)];
+    item = item || DG.pickByStatsRow(pool, reviewIds.map(id => DG.reviewKey(id)), x => DG.reviewKey(x[0])); // 残り4割は記録で優先
     // プールから通常抽選でも、復習リストに入っている問題は「再出題」扱い（ポイント対象外）
     if (!fromReview && DG.inReview(item[0])) fromReview = true;
     const choices = DG.shuffle(item[4].map((text, i) => ({ text, ok: i === item[5] })));
@@ -272,6 +272,7 @@
     }
     function answer(btn, c) {
       if (locked) return; locked = true;
+      DG.recordStat(DG.reviewKey(q.id), c.ok ? "correct" : "wrong"); // 問題ごとの記録（dg-stats）
       if (c.ok) {
         btn.classList.add("ok", "pop"); correct++;
         if (window.DGSound) window.DGSound.correct(); // 正解の効果音
@@ -378,6 +379,7 @@
       if (locked || passed) return; locked = true;
       if (window.DGSound) window.DGSound.tap();
       markCorrectChoice();
+      DG.recordStat(DG.reviewKey(q.id), "gaveUp"); // 答えを見た記録
       DG.addReview(q.id);
       setGuard("wrong");
       say(`答えは「${q.answer}」だ。復習リストに入れておいたぞ`);

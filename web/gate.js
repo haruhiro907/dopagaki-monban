@@ -187,7 +187,7 @@
       w = pool.find(x => x[0] === en);
       if (w) fromReview = true;
     }
-    w = w || pool[Math.floor(Math.random() * pool.length)];
+    w = w || DG.pickByStatsRow(pool, reviewWords, x => x[0]); // 残り4割は記録で苦手・未出題を優先
     // プールから通常抽選でも、復習リストに入っている単語は「再出題」扱い（ポイント対象外）
     if (!fromReview && DG.state.review.includes(w[0])) fromReview = true;
     const wrong = DG.shuffle(pool.filter(x => x[0] !== w[0])).slice(0, 3).map(x => x[1]);
@@ -295,6 +295,7 @@
     }
     function answer(btn, c) {
       if (locked) return; locked = true; answered = true;
+      DG.recordStat(q.en, c === q.ja ? "correct" : "wrong"); // 問題ごとの記録（dg-stats）
       if (c === q.ja) {
         btn.classList.add("ok", "pop"); correct++;
         if (window.DGSound) window.DGSound.correct(); // 正解の効果音

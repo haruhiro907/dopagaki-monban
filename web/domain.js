@@ -29,10 +29,14 @@
   const POINTS_PER_CORRECT = 10;
   const DAY_START_HOUR = 4;  // 1日の区切りは朝4時（夜更かし層向け。2026-12-03 #7）
   const REVIEW_RATE = 0.6;   // 復習リストの問題を優先して出す割合
+  const RECENT_MINUTES = 10; // 残りの4割で、直前に出した問題を後回しにする時間
+  const PICK_FROM = 5;       // 残りの4割で、優先順の上から何問の中から選ぶか（毎回同じ問題にならないように）
 
   const R = DG.rules = {
     POINTS_PER_CORRECT,
     REVIEW_RATE,
+    RECENT_MINUTES,
+    PICK_FROM,
 
     // ---- 日付 ----
     // その時刻が「何日」に入るか（"YYYY-MM-DD"）。端末の時刻（日本時間）で、朝4時より前は前の日
@@ -59,18 +63,46 @@
     },
 
     // ---- 出題 ----
-    // 出題候補（pool）から1問選ぶ。復習リストの問題（reviewKeys のうち pool にあるもの）を REVIEW_RATE の確率で優先する。
-    // 通常の抽選で選ばれても、復習リストに入っていれば fromReview。候補が空なら null
-    pickItem(pool, reviewKeys, random) {
+    // 出題候補（pool）から1問選ぶ。問題がなければ null
+    //   6割（REVIEW_RATE）: 復習リストの問題（reviewKeys のうち pool にあるもの）から選ぶ
+    //   残りの4割、または復習リストが空のとき: 問題ごとの記録（stats）を使って選ぶ（2026-12-03 #4）
+    //     1. 復習リストの問題と、直前（RECENT_MINUTES 以内）に出した問題は外す（外すと何も残らないなら外さない）
+    //     2. 苦手な問題（間違い＋わからない が 正解 より多い）を先に、その差が大きい順
+    //     3. それ以外は、しばらく出ていない順（一度も出ていない問題がいちばん先）
+    //     4. 並べた上から PICK_FROM 問の中からランダムに1問（同じ順位どうしの並びもランダム）
+    //   stats: { key: { correct, wrong, gaveUp, lastShownAt } }。なければ全部「まだ出ていない」として扱う
+    pickItem(pool, reviewKeys, random, stats, now) {
       const rnd = random || Math.random;
       if (!pool.length) return null;
       const inReview = new Set(reviewKeys);
       const reviewItems = pool.filter(x => inReview.has(x.key));
       const item = reviewItems.length && rnd() < REVIEW_RATE
         ? reviewItems[Math.floor(rnd() * reviewItems.length)]
-        : pool[Math.floor(rnd() * pool.length)];
+        : R.pickByStats(pool, inReview, rnd, stats || {}, now || new Date());
       return { item, fromReview: inReview.has(item.key) };
     },
+
+    // 苦手の度合い（0 より大きければ苦手）
+    weakness(stat) {
+      if (!stat) return 0;
+      return (stat.wrong || 0) + (stat.gaveUp || 0) - (stat.correct || 0);
+    },
+
+    pickByStats(pool, inReview, rnd, stats, now) {
+      const recent = new Date(now.getTime() - RECENT_MINUTES * 60e3).toISOString();
+      const notReview = pool.filter(x => !inReview.has(x.key));
+      let cand = notReview.length ? notReview : pool;
+      const notRecent = cand.filter(x => !((stats[x.key] || {}).lastShownAt > recent));
+      if (notRecent.length) cand = notRecent;
+      // 同じ順位どうしの並びをばらばらにしてから並べる（sort は同じ順位の並びを変えない）
+      cand = cand.map(x => ({ x, r: rnd() })).sort((a, b) => a.r - b.r).map(o => o.x);
+      const w = x => Math.max(0, R.weakness(stats[x.key]));
+      const last = x => (stats[x.key] || {}).lastShownAt || "";
+      cand.sort((a, b) => (w(b) - w(a)) || (last(a) < last(b) ? -1 : last(a) > last(b) ? 1 : 0));
+      const top = cand.slice(0, PICK_FROM);
+      return top[Math.floor(rnd() * top.length)];
+    },
+
 
     // ---- 判定とポイント ----
     isCorrect(question, choice) {

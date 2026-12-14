@@ -168,6 +168,24 @@
   // ---- メモリ上の記録 ----
   DG.state = DG.emptyState();
   DG.stats = DG.emptyStats();
+  // 画面側からの最小接続：問題ごとの記録（dg-stats）だけを数えて保存する。
+  // ポイント・復習リストは画面側の既存処理が受け持つので、ここでは触らない（二重記録防止）
+  DG.recordStat = (key, result) => {
+    if (!key || !DG.rules || !DG.rules.countItem) return;
+    if (!DG.stats || !DG.stats.items) DG.stats = DG.emptyStats();
+    DG.stats.items[key] = DG.rules.countItem(DG.stats.items[key], result, new Date());
+    if (DG.store && DG.store.saveStats) DG.store.saveStats();
+  };
+  // 復習優先（6割）で選ばれなかったときの出題：記録を使って苦手・未出題を優先する。
+  // rows は配列、keyOf(row) が記録キー。記録層がなければ通常のランダムに落とす
+  DG.pickByStatsRow = (rows, reviewKeys, keyOf) => {
+    if (!rows.length) return null;
+    if (!DG.rules || !DG.rules.pickByStats) return rows[Math.floor(Math.random() * rows.length)];
+    const mapped = rows.map(row => ({ key: keyOf(row), row }));
+    const picked = DG.rules.pickByStats(mapped, new Set(reviewKeys), Math.random,
+      (DG.stats && DG.stats.items) || {}, new Date());
+    return picked.row;
+  };
   DG.logData = DG.emptyLog();
   DG.meta = DG.normalizeMeta();
   DG.settings = DG.normalizeSettings();
