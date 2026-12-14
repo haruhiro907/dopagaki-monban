@@ -3,7 +3,7 @@
 //   "dg"          … ポイント・連続日数・今日の正解数・日次記録（daily）・復習リスト
 //   "dg-settings" … 問題数・難易度レベル
 // 復習リストは英単語（単語そのもの）と混ざらないよう、数学は "math:<id>" で保存する。
-// 合格後の遷移は shortcuts://run-shortcut?name=dg-pass-ig（クールダウンはアプリ別）。
+// 合格後の遷移は shortcuts://run-shortcut?name=dg-pass&input=text&text=instagram（共通ショートカット「dg-pass」にSNS名を渡す。クールダウンはアプリ別）。
 // 問題データは data/math.csv（300問）を読む。読めなければ組み込みリストにフォールバック。
 // 保存・日付ルールは domain.js / storage.js を後から読み込んで上書きする（こちらが正。
 // 2026-12-13 に feature/backend を取り込み）。ゲートの実測時間は dg-log に記録する。
@@ -332,8 +332,8 @@
           DG.state.lastDate = DG.today();
           DG.store.save();
         }
-        // ショートカット「dg-pass-ig」: 合格時刻を保存してからInstagramを開く（クールダウンはアプリ別）
-        location.href = "shortcuts://run-shortcut?name=dg-pass-ig";
+        // 共通ショートカット「dg-pass」: 渡されたSNS名（instagram）の合格時刻を保存してからInstagramを開く（クールダウンはアプリ別）
+        location.href = "shortcuts://run-shortcut?name=dg-pass&input=text&text=instagram";
       };
       // 合格後の再挑戦はポイントなしの練習モード
       const pr = $("#dg-ig-practice"); pr.hidden = false;
