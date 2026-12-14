@@ -6,6 +6,12 @@
   "permissions": [
     "storage"
   ],
+  "web_accessible_resources": [
+    {
+      "resources": ["data/words.csv"],
+      "matches": ["https://www.youtube.com/*"]
+    }
+  ],
   "options_page": "options.html",
   "content_scripts": [
     {

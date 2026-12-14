@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ドパガキ門番 — ホーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#0d0d14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ドパガキ門番">
+<script src="theme.js"></script>
+<link rel="icon" type="image/png" href="assets/monban-icon.png">
+<link rel="apple-touch-icon" href="assets/monban-icon.png">
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+<div id="dg-page" class="dg-home-page">
+  <header>
+    <img id="dg-title" class="dg-title-logo" src="assets/title-logo.png" alt="ドパガキ門番">
+    <details id="dg-settings">
+      <summary title="設定（問題数・難易度）" aria-label="設定（問題数・難易度）"><img class="dg-gear" src="assets/icon-gear.png" alt="設定"></summary>
+      <div class="dg-settings-panel">
+        <label>問題数
+          <select id="dg-need">
+            <option value="1">1問</option>
+            <option value="2">2問</option>
+            <option value="3" selected>3問</option>
+            <option value="4">4問</option>
+            <option value="5">5問</option>
+          </select>
+        </label>
+        <label>難易度（対象年齢）
+          <select id="dg-level">
+            <option value="all" selected>全部</option>
+            <option value="1">レベル1（小学生）</option>
+            <option value="3">レベル3（中学生）</option>
+            <option value="5">レベル5（高校生）</option>
+          </select>
+        </label>
+        <label>表示テーマ
+          <select id="dg-theme">
+            <option value="dark" selected>ダーク</option>
+            <option value="light">ライト</option>
+          </select>
+        </label>
+        <label>効果音
+          <select id="dg-sound">
+            <option value="on" selected>ON</option>
+            <option value="off">OFF</option>
+          </select>
+        </label>
+        <button id="dg-tutorial-open" type="button">チュートリアルをもう一度見る</button>
+        <p id="dg-note">設定はゲート画面と共通です。次にクイズを開いたときから反映されます。</p>
+      </div>
+    </details>
+  </header>
+
+  <main id="dg-home">
+    <!-- キャラカード: 門番＋吹き出し（タップでセリフが変わる）＋今日の進捗 -->
+    <section class="dg-card dg-hero">
+      <button id="dg-home-guard-btn" type="button" aria-label="門番に話しかける" title="タップしてみて">
+        <img id="dg-home-guard" src="assets/monban-normal.png" alt="門番">
+      </button>
+      <button id="dg-home-bubble" type="button" aria-label="門番のセリフ。タップで次のセリフ" aria-live="polite"></button>
+      <div class="dg-hero-today">
+        <div class="dg-hero-today-row"><span>今日の学習</span><span id="dg-home-today-text">0/20問</span></div>
+        <div id="dg-home-track"><i></i></div>
+      </div>
+    </section>
+
+    <!-- ポイント・連続記録（大きく表示。炎はGIFで燃える） -->
+    <div class="dg-bigstats">
+      <section class="dg-bigstat">
+        <div class="dg-bigstat-label">ポイント</div>
+        <div class="dg-bigstat-main">
+          <img class="dg-bigstat-ico" src="assets/icon-star.png" alt="">
+          <span class="dg-bigstat-num" id="dg-points-num">0</span><span class="dg-bigstat-unit">pt</span>
+        </div>
+      </section>
+      <section class="dg-bigstat">
+        <div class="dg-bigstat-label">連続記録</div>
+        <div class="dg-bigstat-main">
+          <img class="dg-bigstat-flame" id="dg-home-flame" src="assets/flame.gif" alt="">
+          <span class="dg-bigstat-num" id="dg-streak-num">0</span><span class="dg-bigstat-unit">日連続</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- 門番と勉強した時間（実測。dg-log の合格記録から集計） -->
+    <section class="dg-card dg-study">
+      <div class="dg-card-head">
+        <span class="dg-card-title">今日、門番と勉強した時間</span>
+      </div>
+      <div class="dg-study-main"><span class="dg-study-num" id="dg-study-today">0秒</span></div>
+      <div class="dg-study-grid">
+        <div class="dg-study-cell"><div class="dg-study-label">立ち止まった</div><div class="dg-study-val"><span id="dg-study-passes">0</span><span class="dg-study-unit">回</span></div></div>
+        <div class="dg-study-cell"><div class="dg-study-label">解いた問題</div><div class="dg-study-val"><span id="dg-study-questions">0</span><span class="dg-study-unit">問</span></div></div>
+        <div class="dg-study-cell"><div class="dg-study-label">1回平均</div><div class="dg-study-val"><span id="dg-study-avg">—</span><span class="dg-study-unit">秒</span></div></div>
+      </div>
+      <div class="dg-study-week"><span>今週は <b id="dg-study-week-time">0秒</b> 勉強した</span><span id="dg-study-week-detail">門0回・0問</span></div>
+    </section>
+
+    <!-- 門番の持ち場: どのSNSの門番か＋担当教科 -->
+    <section class="dg-plat-big dg-plat-yt">
+      <div class="dg-plat-banner"><img src="assets/gate-youtube.webp" alt="開く門とYouTubeの再生ボタン"></div>
+      <div class="dg-plat-body">
+        <div class="dg-plat-top">
+          <span class="dg-plat-name">YouTube</span><span class="dg-subj">英単語</span>
+        </div>
+        <a class="dg-plat-start" href="index.html">門を開く ▶</a>
+      </div>
+    </section>
+    <section class="dg-plat-big dg-plat-ig">
+      <div class="dg-plat-banner"><img src="assets/gate-instagram.webp" alt="開く門とInstagramのロゴ"></div>
+      <div class="dg-plat-body">
+        <div class="dg-plat-top">
+          <span class="dg-plat-name">Instagram</span><span class="dg-subj">数学</span>
+        </div>
+        <a class="dg-plat-start" href="instagram.html">門を開く ▶</a>
+      </div>
+    </section>
+    <section class="dg-plat-big dg-plat-tt">
+      <div class="dg-plat-banner"><img src="assets/gate-tiktok.webp" alt="開く門とTikTokのロゴ"></div>
+      <div class="dg-plat-body">
+        <div class="dg-plat-top">
+          <span class="dg-plat-name">TikTok</span><span class="dg-subj">理科・社会</span>
+        </div>
+        <a class="dg-plat-start" href="tiktok.html">門を開く ▶</a>
+      </div>
+    </section>
+
+    <!-- 今週の学習グラフ（B案 目標ライン型。問題数／時間の切替付き） -->
+    <section class="dg-card">
+      <div class="dg-card-head dg-week-head">
+        <span class="dg-card-title">今週の学習</span>
+        <div class="dg-week-tabs" role="tablist" aria-label="今週の学習の表示切替">
+          <button type="button" id="dg-week-tab-q" class="dg-week-tab on" role="tab" aria-selected="true">問題数</button>
+          <button type="button" id="dg-week-tab-t" class="dg-week-tab" role="tab" aria-selected="false">時間</button>
+        </div>
+      </div>
+      <div id="dg-week-chart">
+        <div id="dg-week-goal" hidden><span>目標20問</span></div>
+        <div id="dg-week-tag" hidden></div>
+        <!-- 曜日ごとの棒は home.js が生成する -->
+      </div>
+      <div class="dg-week-foot">
+        <span id="dg-week-legend"></span>
+        <span id="dg-week-total"></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- チュートリアル（ホーム初回表示時。設定から再表示できる） -->
+  <div id="dg-tutorial" hidden>
+    <div class="dg-tutorial-box" role="dialog" aria-modal="true" aria-labelledby="dg-tutorial-title">
+      <img id="dg-tutorial-guard" src="assets/monban-normal.png" alt="門番">
+      <div id="dg-tutorial-step-label"></div>
+      <h2 id="dg-tutorial-title"></h2>
+      <div id="dg-tutorial-body"></div>
+      <div id="dg-tutorial-dots" aria-hidden="true"></div>
+      <div class="dg-tutorial-btns">
+        <button id="dg-tutorial-skip" type="button">スキップ</button>
+        <button id="dg-tutorial-next" type="button">次へ</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="sound.js" data-bgm="home"></script>
+<script src="domain.js"></script>
+<script src="storage.js"></script>
+<script src="home.js"></script>
+</body>
+</html>
