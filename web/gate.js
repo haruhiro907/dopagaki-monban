@@ -293,12 +293,16 @@
       if (flame.getAttribute("src") !== want) flame.src = want;
     }
     function renderStudyBar() {
-      // 動画タイトル行＋情報行（レベル・正解数・ヒントの場所・今日の問数。全部実データ）
+      // 動画タイトル行＋情報行（視聴回数・レベル・正解数・今日の問数。全部実データ）
+      // 視聴回数＝この問題の出題回数（dg-stats の correct+wrong+gaveUp）
       const lv = DG.settings.level === "all" ? q.level : DG.settings.level;
       $("#dg-yt-title").textContent = `${q.en} の意味は？`;
       const n = DG.state.todayCount || 0;
+      const st = (DG.stats && DG.stats.items && DG.stats.items[q.en]) || {};
+      const views = (st.correct || 0) + (st.wrong || 0) + (st.gaveUp || 0);
+      const viewsLabel = views === 0 ? "はじめての視聴" : `${views}回視聴`;
       $("#dg-yt-meta").innerHTML =
-        `レベル${lv}・正解 <b>${correct} / ${need()}</b>・ヒントは再生ボタン　今日 <b>${n} / ${DG.DAILY_QUESTIONS}問</b>`;
+        `<span class="dg-yt-views">▶${viewsLabel}</span>・レベル${lv}・正解<b>${correct}/${need()}</b>　今日<b>${n}/${DG.DAILY_QUESTIONS}問</b>`;
     }
     function renderFav() {
       const on = DG.favorites.includes(q.en);

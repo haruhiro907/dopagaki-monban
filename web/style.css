@@ -1472,7 +1472,8 @@ html[data-theme="light"] .dg-tt-empty p { color: #55555f; }
 #dg-explain { font-size: 13px; line-height: 1.55; }
 #dg-guard {
   position: absolute; right: 8px; bottom: 14px; z-index: 1;
-  width: auto; height: 74%; max-width: 42%;
+  width: auto; height: auto; max-width: 42%; max-height: 74%;
+  object-fit: contain; object-position: right bottom;
 }
 #dg-play {
   position: absolute; left: 14px; bottom: 16px; z-index: 3;
@@ -1498,8 +1499,9 @@ html[data-theme="light"] .dg-tt-empty p { color: #55555f; }
   white-space: nowrap; cursor: pointer;
 }
 #dg-fav-list-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
-#dg-yt-meta { font-size: 13px; color: #9aa0c3; margin: 0 2px 10px; flex: none; }
+#dg-yt-meta { font-size: 12px; color: #9aa0c3; margin: 0 2px 10px; flex: none; white-space: nowrap; overflow: hidden; }
 #dg-yt-meta b { color: #2ee66b; font-weight: normal; }
+#dg-yt-meta .dg-yt-views { color: #ffd23f; }
 .dg-yt-channel {
   display: flex; align-items: center; gap: 9px; flex: none;
   border-top: 2px solid #2a2a4a; border-bottom: 2px solid #2a2a4a; padding: 10px 2px;
@@ -1651,6 +1653,7 @@ html[data-theme="light"] #dg-adhint small { color: #9a5b00; }
 html[data-theme="light"] #dg-play-label { color: #1b1b28; text-shadow: none; }
 html[data-theme="light"] #dg-yt-meta { color: #55555f; }
 html[data-theme="light"] #dg-yt-meta b { color: #137333; }
+html[data-theme="light"] #dg-yt-meta .dg-yt-views { color: #9a5b00; }
 html[data-theme="light"] .dg-yt-channel { border-color: #e0d2ab; }
 html[data-theme="light"] .dg-yt-chan-name small { color: #55555f; }
 html[data-theme="light"] #dg-like { background: #fff3cf; color: #1b1b28; }
