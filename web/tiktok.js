@@ -10,7 +10,7 @@
 //   "dg-settings" … 問題数・難易度レベル
 // 復習リストは英単語（単語そのもの）・数学（"math:<id>"）と混ざらないよう、
 // 理科は "sci:<id>"、社会は "soc:<id>" で保存する。
-// 合格後の遷移は shortcuts://run-shortcut?name=dg-pass-tt（クールダウンはアプリ別）。
+// 合格後の遷移は shortcuts://run-shortcut?name=dg-pass&input=text&text=tiktok（共通ショートカット「dg-pass」にSNS名を渡す。クールダウンはアプリ別）。
 // 問題データは data/science.csv（160問）と data/social.csv（160問）を読む。
 // 読めなければ組み込みリストにフォールバック。
 // 保存・日付ルールは domain.js / storage.js を後から読み込んで上書きする（こちらが正。
@@ -416,8 +416,8 @@
           DG.state.lastDate = DG.today();
           DG.store.save();
         }
-        // ショートカット「dg-pass-tt」: 合格時刻を保存してからTikTokを開く（クールダウンはアプリ別）
-        location.href = "shortcuts://run-shortcut?name=dg-pass-tt";
+        // 共通ショートカット「dg-pass」: 渡されたSNS名（tiktok）の合格時刻を保存してからTikTokを開く（クールダウンはアプリ別）
+        location.href = "shortcuts://run-shortcut?name=dg-pass&input=text&text=tiktok";
       };
       // 合格後の再挑戦はポイントなしの練習モード
       const pr = $("#dg-tt-practice"); pr.hidden = false;

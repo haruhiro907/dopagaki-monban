@@ -1,7 +1,7 @@
 // ドパガキ門番 Webアプリ版（iOS向けゲート画面）
 // 拡張版 src/ のクイズの仕組み（words・learning・gate）を移植したもの。
 // 違い: chrome.storage.local → localStorage、YouTubeへの割り込み → 独立した画面、
-// 合格後の遷移 → shortcuts://run-shortcut?name=dg-pass（ショートカットB「dg-pass」）。
+// 合格後の遷移 → shortcuts://run-shortcut?name=dg-pass&input=text&text=youtube（共通ショートカット「dg-pass」に、SNS名をテキストで渡す）。
 // 単語データは data/words.csv（300語）を読む。読めなければ24語の組み込みリストにフォールバック。
 // 見た目は捨てHTMLで確定したデザイン（DotGothic16＋レトロゲーム風＋門番キャラ）を反映。
 // 保存・ルール・出題は domain.js / storage.js / data-csv.js / learning.js を後から読み込んで
@@ -363,8 +363,8 @@
           DG.store.save();
           renderStats();
         }
-        // ショートカットB「dg-pass」: 合格時刻を保存してからYouTubeを開く
-        location.href = "shortcuts://run-shortcut?name=dg-pass";
+        // 共通ショートカット「dg-pass」: 渡されたSNS名（youtube）の合格時刻を保存してからYouTubeを開く
+        location.href = "shortcuts://run-shortcut?name=dg-pass&input=text&text=youtube";
       };
       // 合格後の再挑戦はポイントなしの練習モード
       const p = $("#dg-practice"); p.hidden = false;
