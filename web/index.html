@@ -21,7 +21,6 @@
 <body>
 <div id="dg-page">
   <header>
-    <span id="dg-badge">広告</span>
     <span id="dg-title">ドパガキ門番</span>
     <span id="dg-stats"><span class="dg-stat"><img class="dg-stat-ico" id="dg-star" src="assets/icon-star.png" alt="ポイント"><span id="dg-points">0pt</span></span><span class="dg-stat"><img class="dg-stat-ico dg-flame-ico" id="dg-flame" src="assets/flame.png" alt="連続日数"><span id="dg-streak">0日連続</span></span></span>
     <a id="dg-home-link" href="home.html" title="ホーム" aria-label="ホーム"><img class="dg-home-ico" src="assets/monban-icon.png" alt="ホーム"></a>
@@ -63,48 +62,63 @@
   </header>
 
   <main id="dg-gate">
-    <!-- プレイヤー（広告面）: 出題中は単語＋伏せ字ヒント、回答後は解説、合格時は門が開く -->
+    <!-- 動画プレイヤー枠（広告面）: 単語＋例文ヒント、回答後は解説、合格時は右下にスキップ -->
     <section id="dg-player">
-      <div class="dg-player-main">
-        <div class="dg-ad-content">
-          <div id="dg-word"></div>
-          <div id="dg-adhint"></div>
-          <div id="dg-explain" hidden>
-            <div class="dg-ex-row"><span id="dg-ex-word"></span> ＝ <span id="dg-ex-mean"></span></div>
-            <div id="dg-ex-en"></div>
-            <div id="dg-ex-ja"></div>
-            <button id="dg-ex-tip" type="button"><img class="dg-tip-ico" src="assets/icon-bulb.png" alt=""><span class="dg-tip-label"></span></button>
-          </div>
+      <span id="dg-ad-badge">広告</span>
+      <div class="dg-ad-content">
+        <div id="dg-word"></div>
+        <div id="dg-adhint"></div>
+        <div id="dg-explain" hidden>
+          <div class="dg-ex-row"><span id="dg-ex-word"></span> ＝ <span id="dg-ex-mean"></span></div>
+          <div id="dg-ex-en"></div>
+          <div id="dg-ex-ja"></div>
+          <button id="dg-ex-tip" type="button"><img class="dg-tip-ico" src="assets/icon-bulb.png" alt=""><span class="dg-tip-label"></span></button>
         </div>
-        <img id="dg-guard" src="assets/monban-question.png" alt="門番">
       </div>
-      <div id="dg-skipzone">
-        <span id="dg-skipnote"></span>
-        <button id="dg-skip" hidden>広告をスキップ ▶</button>
-      </div>
+      <img id="dg-guard" src="assets/monban-question.png" alt="門番">
+      <button id="dg-play" type="button" aria-label="例文ヒントを表示／非表示" aria-pressed="true">▶</button>
+      <span id="dg-play-label">例文ヒント</span>
+      <button id="dg-skip" hidden>広告をスキップ ▶</button>
       <div id="dg-bar"><i></i></div>
     </section>
 
-    <!-- 学習バー: レベル / TIP（タップで拡大） / 今日の進み具合 -->
-    <div id="dg-studybar">
-      <span id="dg-sb-level"></span>
-      <button id="dg-sb-tip" type="button"><img class="dg-tip-ico" src="assets/icon-bulb.png" alt=""><span class="dg-tip-label"></span></button>
-      <span id="dg-sb-today"><span id="dg-sb-today-text"></span><span id="dg-sb-track"><i></i></span></span>
+    <!-- 動画タイトル行＋お気に入り一覧 -->
+    <div class="dg-yt-titlerow">
+      <div id="dg-yt-title"></div>
+      <button id="dg-fav-list-btn" type="button">★ お気に入り一覧</button>
+    </div>
+    <div id="dg-yt-meta"></div>
+
+    <!-- チャンネル行: 登録＝お気に入り、👍＝復習（どちらも実機能） -->
+    <div class="dg-yt-channel">
+      <a class="dg-yt-chan-icon" href="home.html" title="ホーム" aria-label="ホーム"><img src="assets/monban-icon.png" alt=""></a>
+      <div class="dg-yt-chan-name">ドパガキ門番<small id="dg-fav-count">お気に入り 0語</small></div>
+      <button id="dg-fav-btn" type="button" aria-pressed="false">★ お気に入り</button>
+      <button id="dg-like" type="button" aria-pressed="false" title="この単語を復習リストに登録">👍 復習</button>
     </div>
 
-    <!-- クイズ -->
-    <section id="dg-quiz">
-      <div class="dg-countrow">
-        <div id="dg-count"></div>
-        <button id="dg-like" type="button" aria-pressed="false" title="この単語を復習リストに登録"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 21h3V9H2v12zM23 10c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg><span>復習に登録</span></button>
-      </div>
-      <div id="dg-hint">意味を選んでください</div>
-      <div id="dg-choices"></div>
-      <div id="dg-feedback"></div>
+    <!-- 関連動画リスト風の選択肢 -->
+    <div id="dg-choices" aria-label="選択肢"></div>
+
+    <div class="dg-yt-foot">
+      <div id="dg-feedback" role="status" aria-live="polite"></div>
       <button id="dg-next" hidden>次へ</button>
+    </div>
+    <div class="dg-yt-passrow">
+      <a id="dg-unset-link" href="https://www.youtube.com/" hidden>未設定の人はこちら（YouTubeを直接開く）</a>
       <button id="dg-practice" hidden>練習モードでもう一回（ポイントなし）</button>
-    </section>
+    </div>
   </main>
+
+  <!-- お気に入り一覧 -->
+  <div id="dg-fav-overlay" hidden>
+    <div class="dg-fav-box" role="dialog" aria-modal="true" aria-labelledby="dg-fav-title">
+      <h2 id="dg-fav-title">★ お気に入り一覧</h2>
+      <div id="dg-fav-list"></div>
+      <button id="dg-fav-quiz" type="button">お気に入りから出題する</button>
+      <button id="dg-fav-close" type="button">とじる</button>
+    </div>
+  </div>
 
   <!-- TIP拡大ポップアップ -->
   <div id="dg-tip-modal" hidden>

@@ -205,7 +205,7 @@
     DG.saveSettings(); // DG.settings は settings と同じオブジェクト
   }
   needSel.onchange = () => { settings.need = Number(needSel.value); saveSettings(); };
-  levelSel.onchange = () => { settings.level = levelSel.value === "all" ? "all" : Number(levelSel.value); saveSettings(); };
+  levelSel.onchange = () => { settings.level = levelSel.value === "all" ? "all" : Number(levelSel.value); settings.grade = ""; saveSettings(); };
 
   // ---- 表示テーマ（ライト／ダーク。全ページ共通。反映は theme.js） ----
   const themeSel = document.getElementById("dg-theme");
@@ -230,15 +230,31 @@
   }
 
   // ---- チュートリアル（ホーム初回表示時だけ。設定から再表示できる） ----
+  // 最初の画面で学年を選ぶ（学年→レベルを設定に保存）。他画面も同じ形式に統一。
   // 最後まで見るかスキップしたら tutorialSeen を保存して、次からは出さない。
+  const GRADE_OPTIONS = [
+    { grade: "elementary", name: "小学生", level: 1, color: "#2ee66b", desc: "小学レベルからスタート" },
+    { grade: "junior", name: "中学生", level: 3, color: "#ffd23f", desc: "中学レベルからスタート" },
+    { grade: "high", name: "高校生", level: 5, color: "#ff8a3d", desc: "高校レベルからスタート" },
+    { grade: "adult", name: "それ以上", level: 5, color: "#e62117", desc: "高校レベルで腕だめし" }
+  ];
   const TUTORIAL_STEPS = [
     {
       img: "assets/monban-normal.png",
-      title: '<img class="dg-tutorial-logo" src="assets/title-logo.png" alt="ドパガキ門番">とは？',
+      bubble: "ようこそ！<br>まず、きみの学年を教えてね。",
+      title: "学年をえらんでね",
+      sub: "問題のレベルが決まるよ。あとで設定でも変えられるよ。",
+      grade: true
+    },
+    {
+      img: "assets/monban-normal.png",
+      bubble: "SNSを開く前に、<br>おれが立ちはだかるぞ。",
+      title: "ドパガキ門番とは？",
       body: "SNSを開く前に、門番が立ちはだかる。<br>クイズに答えて門を開けないと、先に進めないぞ。"
     },
     {
       img: "assets/monban-question.png",
+      bubble: "門は3つあるぞ。<br>それぞれ教科が違うんだ。",
       title: "門は3つある",
       body: '<div class="dg-tutorial-gates">' +
         '<div><span>YouTube</span><span class="dg-subj">英単語</span></div>' +
@@ -247,11 +263,13 @@
     },
     {
       img: "assets/monban-correct.png",
+      bubble: "3問正解すれば<br>門が開くぞ！",
       title: "3問正解で通過！",
       body: "クイズに3問正解すると門が開いて、SNSを開ける。<br>合格から30分間は門が出ないぞ。"
     },
     {
       img: "assets/monban-pass.png",
+      bubble: "記録はホームで<br>見えるぞ。積み上げよう！",
       title: "ホームで記録が見える",
       body: "門番と勉強した時間、ポイント、連続記録は<br>このホームで確認できる。毎日積み上げよう！"
     }
@@ -259,24 +277,70 @@
   const tutorial = document.getElementById("dg-tutorial");
   if (tutorial) {
     const tGuard = document.getElementById("dg-tutorial-guard");
+    const tBubble = document.getElementById("dg-tutorial-bubble");
     const tLabel = document.getElementById("dg-tutorial-step-label");
     const tTitle = document.getElementById("dg-tutorial-title");
     const tBody = document.getElementById("dg-tutorial-body");
+    const tNote = document.getElementById("dg-tutorial-note");
     const tDots = document.getElementById("dg-tutorial-dots");
     const tSkip = document.getElementById("dg-tutorial-skip");
     const tNext = document.getElementById("dg-tutorial-next");
     let tIndex = 0;
+    let selectedGrade = GRADE_OPTIONS.find(o => o.grade === settings.grade) || null;
     TUTORIAL_STEPS.forEach(() => tDots.appendChild(document.createElement("i")));
     const renderStep = () => {
       const step = TUTORIAL_STEPS[tIndex];
       tGuard.src = step.img;
+      tBubble.innerHTML = step.bubble;
       tLabel.textContent = `${tIndex + 1} / ${TUTORIAL_STEPS.length}`;
-      tTitle.innerHTML = step.title;
-      tBody.innerHTML = step.body;
+      tTitle.textContent = step.title;
+      tBody.innerHTML = "";
+      tNote.textContent = "";
+      if (step.grade) {
+        if (step.sub) {
+          const sub = document.createElement("div");
+          sub.className = "dg-tutorial-sub";
+          sub.textContent = step.sub;
+          tBody.appendChild(sub);
+        }
+        const grades = document.createElement("div");
+        grades.className = "dg-grades";
+        GRADE_OPTIONS.forEach(o => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "dg-grade" + (selectedGrade && selectedGrade.grade === o.grade ? " sel" : "");
+          b.setAttribute("aria-pressed", selectedGrade && selectedGrade.grade === o.grade ? "true" : "false");
+          b.innerHTML =
+            `<span class="dg-grade-badge" style="background:${o.color}">レベル<b>${o.level}</b></span>` +
+            `<span class="dg-grade-name">${o.name}<span class="dg-grade-desc">${o.desc}</span></span>` +
+            `<span class="dg-grade-check">✔</span>`;
+          b.addEventListener("click", () => {
+            if (window.DGSound) window.DGSound.tap();
+            selectedGrade = o;
+            renderStep();
+          });
+          grades.appendChild(b);
+        });
+        tBody.appendChild(grades);
+        tNote.textContent = selectedGrade
+          ? `${selectedGrade.name} → レベル${selectedGrade.level} でスタート！`
+          : "えらぶと「次へ」が押せるよ";
+        tNext.disabled = !selectedGrade;
+      } else {
+        tBody.innerHTML = step.body;
+        tNext.disabled = false;
+      }
       Array.prototype.forEach.call(tDots.children, (dot, i) => {
         dot.className = i === tIndex ? "on" : "";
       });
-      tNext.textContent = tIndex === TUTORIAL_STEPS.length - 1 ? "はじめる！" : "次へ";
+      tNext.textContent = tIndex === TUTORIAL_STEPS.length - 1 ? "はじめる！" : "次へ ▶";
+    };
+    const applyGrade = () => {
+      if (!selectedGrade) return;
+      settings.grade = selectedGrade.grade;
+      settings.level = selectedGrade.level;
+      levelSel.value = String(selectedGrade.level);
+      saveSettings();
     };
     const closeTutorial = () => {
       tutorial.hidden = true;
@@ -288,18 +352,25 @@
     };
     const openTutorial = () => {
       tIndex = 0;
+      selectedGrade = GRADE_OPTIONS.find(o => o.grade === settings.grade) || null;
       renderStep();
       tutorial.hidden = false;
       document.documentElement.style.overflow = "hidden";
-      /* 「次へ」だけ自動フォーカスすると輪郭が出て「スキップ」と見た目が揃わないため付けない */
     };
     tNext.addEventListener("click", () => {
+      if (tNext.disabled) return;
       if (window.DGSound) window.DGSound.tap();
+      if (TUTORIAL_STEPS[tIndex].grade) applyGrade();
       if (tIndex < TUTORIAL_STEPS.length - 1) { tIndex++; renderStep(); }
       else closeTutorial();
     });
     tSkip.addEventListener("click", () => {
       if (window.DGSound) window.DGSound.tap();
+      // 学年未選択でスキップしたら中学レベル（レベル3）で始める。選択済みならその学年を保存する
+      if (!settings.grade) {
+        selectedGrade = selectedGrade || GRADE_OPTIONS[1];
+        applyGrade();
+      }
       closeTutorial();
     });
     document.addEventListener("keydown", (e) => {
