@@ -347,19 +347,24 @@
       say(practice ? "練習モード合格だ！" : "門が開いたぞ！");
       const p = $("#dg-ig-pass");
       p.hidden = false;
-      p.onclick = () => {
-        if (window.DGSound) window.DGSound.gateOpen(); // 門を開いてInstagramへ
-        if (DG.state.lastDate !== DG.today()) {
-          const y = DG.dayKey(new Date(Date.now() - 864e5));
-          DG.state.streak = DG.state.lastDate === y ? DG.state.streak + 1 : 1;
-          DG.state.lastDate = DG.today();
-          DG.store.save();
+      // 未設定の人も同じボタンで開ける。初回だけ開き方を聞いて覚える（pass-mode.js）
+      const passOpts = {
+        sns: "instagram",
+        url: "https://www.instagram.com/",
+        onOpen: () => {
+          if (window.DGSound) window.DGSound.gateOpen(); // 門を開いてInstagramへ
+          if (DG.state.lastDate !== DG.today()) {
+            const y = DG.dayKey(new Date(Date.now() - 864e5));
+            DG.state.streak = DG.state.lastDate === y ? DG.state.streak + 1 : 1;
+            DG.state.lastDate = DG.today();
+            DG.store.save();
+          }
         }
-        // ショートカット「dg-pass」: 合格時刻を保存してからInstagramを開く（クールダウンはアプリ別）
-        location.href = "shortcuts://run-shortcut?name=dg-pass&input=text&text=instagram";
       };
-      // ショートカット未設定の人向けに、通常リンクでも開けるようにする
-      $("#dg-ig-unset").hidden = false;
+      p.onclick = () => window.DGPassMode.open(passOpts);
+      const mc = $("#dg-ig-mode-change");
+      mc.hidden = !window.DGPassMode.hasMode();
+      mc.onclick = () => window.DGPassMode.change(passOpts);
       // 合格後の再挑戦はポイントなしの練習モード
       const pr = $("#dg-ig-practice"); pr.hidden = false;
       pr.onclick = () => { if (window.DGSound) window.DGSound.tap(); DG.restart(true); };
@@ -371,7 +376,7 @@
       correct = 0;
       $("#dg-ig-pass").hidden = true;
       $("#dg-ig-practice").hidden = true;
-      $("#dg-ig-unset").hidden = true;
+      $("#dg-ig-mode-change").hidden = true;
       if (asPractice || !gateRecord || gateRecord.completed) beginRecord(!!asPractice);
       q = DG.nextQuestion(); render();
     };

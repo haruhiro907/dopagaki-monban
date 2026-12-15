@@ -248,6 +248,29 @@
     let q = pickQuestion();
     let advanceTimer = null;
     let waitTimer = null; // 不正解後の3秒待ち（連打対策）
+    // 赤い再生ゲージ: 正解数ではなく時間経過で進む（約30秒で95%、合格で100%）
+    let gaugeElapsed = 0, gaugeLast = 0, gaugeRAF = null, gaugeDone = false;
+    function tickGauge(now) {
+      if (gaugeDone) return;
+      // タブが隠れている間は進めない（rAFが止まるぶんを大きな差分で進めない）
+      gaugeElapsed += Math.min(now - gaugeLast, 100);
+      gaugeLast = now;
+      let pct = Math.min(gaugeElapsed / 30000, 1) * 95;
+      if (DG.reducedMotion()) pct = Math.floor(pct); // 動きを減らす設定では1%刻み
+      $("#dg-bar i").style.width = pct + "%";
+      if (pct < 95) gaugeRAF = requestAnimationFrame(tickGauge);
+    }
+    function startGauge() {
+      gaugeDone = false; gaugeElapsed = 0; gaugeLast = performance.now();
+      if (gaugeRAF) cancelAnimationFrame(gaugeRAF);
+      $("#dg-bar i").style.width = "0%";
+      gaugeRAF = requestAnimationFrame(tickGauge);
+    }
+    function finishGauge() {
+      gaugeDone = true;
+      if (gaugeRAF) { cancelAnimationFrame(gaugeRAF); gaugeRAF = null; }
+      $("#dg-bar i").style.width = "100%";
+    }
     // 実測記録（dg-log）: 門が出た時刻から合格まで。設定変更でのやり直しでは記録を増やさない
     let recordOpen = false;
     function beginRecord(asPractice) {
@@ -272,11 +295,10 @@
     function renderStudyBar() {
       // 動画タイトル行＋情報行（レベル・正解数・ヒントの場所・今日の問数。全部実データ）
       const lv = DG.settings.level === "all" ? q.level : DG.settings.level;
-      $("#dg-yt-title").textContent = `${q.en} の意味は？ ${need()}問正解で広告スキップ！`;
+      $("#dg-yt-title").textContent = `${q.en} の意味は？`;
       const n = DG.state.todayCount || 0;
       $("#dg-yt-meta").innerHTML =
         `レベル${lv}・正解 <b>${correct} / ${need()}</b>・ヒントは再生ボタン　今日 <b>${n} / ${DG.DAILY_QUESTIONS}問</b>`;
-      $("#dg-bar i").style.width = (correct / need() * 100) + "%";
     }
     function renderFav() {
       const on = DG.favorites.includes(q.en);
@@ -345,7 +367,7 @@
       const b = $("#dg-like");
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
-      b.textContent = on ? "👍 復習に登録済み" : "👍 復習";
+      b.textContent = on ? "👍 登録済み" : "👍 復習";
     }
     const THUMB_COLORS = ["#ffd23f", "#2ee66b", "#4fc3ff", "#ff8a5c"];
     function render() {
@@ -360,6 +382,8 @@
       fitWord($("#dg-word"), q.en);
       const hint = $("#dg-adhint");
       hint.hidden = !exampleShown;
+      // 長い例文は字を小さくして、門番キャラや再生ボタンにかぶらないようにする
+      hint.classList.toggle("long", ((q.exEn || "") + (q.exJa || "")).length > 55);
       hint.innerHTML = "";
       if (q.exEn) {
         const enLine = document.createElement("span");
@@ -386,8 +410,13 @@
         const b = document.createElement("button");
         b.type = "button"; b.className = "dg-choice"; b.dataset.choice = c;
         const thumb = document.createElement("span");
-        thumb.className = "dg-thumb"; thumb.style.background = THUMB_COLORS[i % 4];
-        thumb.textContent = "ABCD"[i] || "";
+        thumb.className = "dg-thumb";
+        thumb.style.background = `linear-gradient(135deg, ${THUMB_COLORS[i % 4]} 0%, ${THUMB_COLORS[i % 4]} 55%, #1d1d3d 160%)`;
+        const tplay = document.createElement("span");
+        tplay.className = "dg-thumb-play"; tplay.textContent = "▶";
+        const tletter = document.createElement("span");
+        tletter.className = "dg-thumb-letter"; tletter.textContent = "ABCD"[i] || "";
+        thumb.appendChild(tplay); thumb.appendChild(tletter);
         const ct = document.createElement("span");
         ct.className = "dg-choice-text"; ct.textContent = c;
         b.appendChild(thumb); b.appendChild(ct);
@@ -460,7 +489,7 @@
       if (window.DGSound) window.DGSound.pass(); // 合格の効果音
       DG.finishGate(); // 実測時間を dg-log に記録（1回5分で打ち切り）
       recordOpen = false;
-      $("#dg-bar i").style.width = "100%";
+      finishGauge();
       renderStats();
       setGuard("pass");
       // プレイヤーは合格表示に
@@ -473,22 +502,27 @@
       $("#dg-play-label").hidden = true;
       $("#dg-feedback").textContent = "";
       $("#dg-next").hidden = true;
-      // ショートカット未設定の人向けに、通常リンクでも開けるようにする
-      $("#dg-unset-link").hidden = false;
       const s = $("#dg-skip");
       s.hidden = false; s.textContent = "広告をスキップ ▶";
-      s.onclick = () => {
-        if (window.DGSound) window.DGSound.gateOpen(); // 門を開いてYouTubeへ
-        if (DG.state.lastDate !== DG.today()) {
-          const y = DG.dayKey(new Date(Date.now() - 864e5));
-          DG.state.streak = DG.state.lastDate === y ? DG.state.streak + 1 : 1;
-          DG.state.lastDate = DG.today();
-          DG.store.save();
-          renderStats();
+      // 未設定の人も同じボタンで開ける。初回だけ開き方を聞いて覚える（pass-mode.js）
+      const passOpts = {
+        sns: "youtube",
+        url: "https://www.youtube.com/",
+        onOpen: () => {
+          if (window.DGSound) window.DGSound.gateOpen(); // 門を開いてYouTubeへ
+          if (DG.state.lastDate !== DG.today()) {
+            const y = DG.dayKey(new Date(Date.now() - 864e5));
+            DG.state.streak = DG.state.lastDate === y ? DG.state.streak + 1 : 1;
+            DG.state.lastDate = DG.today();
+            DG.store.save();
+            renderStats();
+          }
         }
-        // ショートカットB「dg-pass」: 合格時刻を保存してからYouTubeを開く
-        location.href = "shortcuts://run-shortcut?name=dg-pass&input=text&text=youtube";
       };
+      s.onclick = () => window.DGPassMode.open(passOpts);
+      const mc = $("#dg-mode-change");
+      mc.hidden = !window.DGPassMode.hasMode();
+      mc.onclick = () => window.DGPassMode.change(passOpts);
       // 合格後の再挑戦はポイントなしの練習モード
       const p = $("#dg-practice"); p.hidden = false;
       p.onclick = () => { if (window.DGSound) window.DGSound.tap(); DG.restart(true); };
@@ -501,7 +535,8 @@
       if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
       $("#dg-skip").hidden = true;
       $("#dg-practice").hidden = true;
-      $("#dg-unset-link").hidden = true;
+      $("#dg-mode-change").hidden = true;
+      startGauge();
       // 練習モードの開始時と、合格後の設定変更時は新しい記録を始める。
       // 出題中の設定変更では記録を続け、未完了ログを量産しない
       if (asPractice || !recordOpen) beginRecord(!!asPractice);
@@ -574,6 +609,7 @@
     });
     beginRecord(false); // 門が表示された時刻から実測開始
     render();
+    startGauge();
   };
 
   // ---- 起動 ----

@@ -230,7 +230,8 @@
   }
 
   // ---- チュートリアル（ホーム初回表示時だけ。設定から再表示できる） ----
-  // 最初の画面で学年を選ぶ（学年→レベルを設定に保存）。他画面も同じ形式に統一。
+  // 前の形（中央モーダル・門番が中央上）のまま、最初に学年選択（案A行リスト型）を足して全5画面。
+  // ボタンは最初だけ「スキップ＋次へ」、最後だけ「はじめる！」、他は「戻る＋次へ」。
   // 最後まで見るかスキップしたら tutorialSeen を保存して、次からは出さない。
   const GRADE_OPTIONS = [
     { grade: "elementary", name: "小学生", level: 1, color: "#2ee66b", desc: "小学レベルからスタート" },
@@ -241,20 +242,17 @@
   const TUTORIAL_STEPS = [
     {
       img: "assets/monban-normal.png",
-      bubble: "ようこそ！<br>まず、きみの学年を教えてね。",
-      title: "学年をえらんでね",
-      sub: "問題のレベルが決まるよ。あとで設定でも変えられるよ。",
+      title: "まず学年を教えてね",
+      sub: "問題のレベルが決まるよ。設定でも変えられるよ。",
       grade: true
     },
     {
       img: "assets/monban-normal.png",
-      bubble: "SNSを開く前に、<br>おれが立ちはだかるぞ。",
-      title: "ドパガキ門番とは？",
+      title: '<img class="dg-tutorial-logo" src="assets/title-logo.png" alt="ドパガキ門番">とは？',
       body: "SNSを開く前に、門番が立ちはだかる。<br>クイズに答えて門を開けないと、先に進めないぞ。"
     },
     {
       img: "assets/monban-question.png",
-      bubble: "門は3つあるぞ。<br>それぞれ教科が違うんだ。",
       title: "門は3つある",
       body: '<div class="dg-tutorial-gates">' +
         '<div><span>YouTube</span><span class="dg-subj">英単語</span></div>' +
@@ -263,13 +261,11 @@
     },
     {
       img: "assets/monban-correct.png",
-      bubble: "3問正解すれば<br>門が開くぞ！",
       title: "3問正解で通過！",
       body: "クイズに3問正解すると門が開いて、SNSを開ける。<br>合格から30分間は門が出ないぞ。"
     },
     {
       img: "assets/monban-pass.png",
-      bubble: "記録はホームで<br>見えるぞ。積み上げよう！",
       title: "ホームで記録が見える",
       body: "門番と勉強した時間、ポイント、連続記録は<br>このホームで確認できる。毎日積み上げよう！"
     }
@@ -277,7 +273,6 @@
   const tutorial = document.getElementById("dg-tutorial");
   if (tutorial) {
     const tGuard = document.getElementById("dg-tutorial-guard");
-    const tBubble = document.getElementById("dg-tutorial-bubble");
     const tLabel = document.getElementById("dg-tutorial-step-label");
     const tTitle = document.getElementById("dg-tutorial-title");
     const tBody = document.getElementById("dg-tutorial-body");
@@ -291,9 +286,8 @@
     const renderStep = () => {
       const step = TUTORIAL_STEPS[tIndex];
       tGuard.src = step.img;
-      tBubble.innerHTML = step.bubble;
       tLabel.textContent = `${tIndex + 1} / ${TUTORIAL_STEPS.length}`;
-      tTitle.textContent = step.title;
+      tTitle.innerHTML = step.title;
       tBody.innerHTML = "";
       tNote.textContent = "";
       if (step.grade) {
@@ -324,16 +318,23 @@
         tBody.appendChild(grades);
         tNote.textContent = selectedGrade
           ? `${selectedGrade.name} → レベル${selectedGrade.level} でスタート！`
-          : "えらぶと「次へ」が押せるよ";
+          : "えらぶと「次へ」が押せるよ（スキップはレベル3）";
         tNext.disabled = !selectedGrade;
       } else {
         tBody.innerHTML = step.body;
+        tNote.textContent = selectedGrade
+          ? `${selectedGrade.name}・レベル${selectedGrade.level} で出題するよ`
+          : "";
         tNext.disabled = false;
       }
       Array.prototype.forEach.call(tDots.children, (dot, i) => {
         dot.className = i === tIndex ? "on" : "";
       });
-      tNext.textContent = tIndex === TUTORIAL_STEPS.length - 1 ? "はじめる！" : "次へ ▶";
+      // ボタン：最初だけ「スキップ＋次へ」、最後だけ「はじめる！」、他は「戻る＋次へ」
+      const isFirst = tIndex === 0, isLast = tIndex === TUTORIAL_STEPS.length - 1;
+      tSkip.hidden = isLast;
+      tSkip.textContent = isFirst ? "スキップ" : "戻る";
+      tNext.textContent = isLast ? "はじめる！" : "次へ";
     };
     const applyGrade = () => {
       if (!selectedGrade) return;
@@ -366,9 +367,11 @@
     });
     tSkip.addEventListener("click", () => {
       if (window.DGSound) window.DGSound.tap();
-      // 学年未選択でスキップしたら中学レベル（レベル3）で始める。選択済みならその学年を保存する
-      if (!settings.grade) {
-        selectedGrade = selectedGrade || GRADE_OPTIONS[1];
+      if (tIndex > 0) { tIndex--; renderStep(); return; } // 2画面目以降は「戻る」
+      // 最初の画面の「スキップ」: 選んでいればその学年、未選択なら中学レベル（レベル3）で始める
+      if (selectedGrade) applyGrade();
+      else if (!settings.grade) {
+        selectedGrade = GRADE_OPTIONS[1];
         applyGrade();
       }
       closeTutorial();
