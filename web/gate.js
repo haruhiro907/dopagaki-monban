@@ -1,7 +1,7 @@
 // ドパガキ門番 Webアプリ版（iOS向けゲート画面）
 // 拡張版 src/ のクイズの仕組み（words・learning・gate）を移植したもの。
 // 違い: chrome.storage.local → localStorage、YouTubeへの割り込み → 独立した画面、
-// 合格後の遷移 → shortcuts://run-shortcut?name=dg-pass&input=text&text=youtube（共通ショートカット「dg-pass」に、SNS名をテキストで渡す）。
+// 合格後の遷移 → shortcuts://run-shortcut?name=dg-pass&input=text&text=youtube（2本構成。SNS名を引数で渡す）。
 // 単語データは data/words.csv（300語）を読む。読めなければ24語の組み込みリストにフォールバック。
 // 見た目は捨てHTMLで確定したデザイン（DotGothic16＋レトロゲーム風＋門番キャラ）を反映。
 // 保存・ルール・出題は domain.js / storage.js / data-csv.js / learning.js を後から読み込んで
@@ -93,7 +93,7 @@
 
   // ---- 設定（問題数・難易度） ----
   // level は "all" | 1 | 3 | 5。旧形式 "basic"/"intermediate" が保存されていたら 1/3 に読み替える。
-  DG.settings = { need: 3, level: "all", theme: "dark", sound: true, tutorialSeen: false };
+  DG.settings = { need: 3, level: "all", theme: "dark", sound: true, tutorialSeen: false, grade: "" };
   DG.loadSettings = () => {
     try {
       const s = JSON.parse(localStorage.getItem("dg-settings") || "{}");
@@ -104,6 +104,7 @@
       if (s.theme === "light") DG.settings.theme = "light";
       if (s.sound === false) DG.settings.sound = false;
       if (s.tutorialSeen === true) DG.settings.tutorialSeen = true;
+      if (["elementary", "junior", "high", "adult"].includes(s.grade)) DG.settings.grade = s.grade;
     } catch (e) {}
   };
   DG.saveSettings = () => {
@@ -194,6 +195,36 @@
     return { en: w[0], ja: w[1], level: w[2], exEn: w[3], exJa: w[4], tip: w[5], fromReview, choices: DG.shuffle([w[1], ...wrong]) };
   };
 
+  // ---- お気に入り（復習リストとは別。単語だけを別キーに保存する） ----
+  DG.favorites = [];
+  DG.loadFavorites = () => {
+    try {
+      const a = JSON.parse(localStorage.getItem("dg-favorites") || "[]");
+      DG.favorites = Array.isArray(a) ? a.filter(x => typeof x === "string") : [];
+    } catch (e) { DG.favorites = []; }
+    return DG.favorites;
+  };
+  DG.saveFavorites = () => {
+    try { localStorage.setItem("dg-favorites", JSON.stringify(DG.favorites)); } catch (e) {}
+  };
+  // 全単語の一覧（data-csv.js の wordRepo が正。無ければ gate.js の組み込みリスト）
+  DG.allWords = () => {
+    if (DG.wordRepo && typeof DG.wordRepo.findByLevel === "function") {
+      return DG.wordRepo.findByLevel("all").map(x => ({
+        en: x.key, ja: x.answer, level: x.level, exEn: x.exampleEn, exJa: x.exampleJa, tip: x.tip
+      }));
+    }
+    return DG.WORDS.map(w => ({ en: w[0], ja: w[1], level: w[2], exEn: w[3], exJa: w[4], tip: w[5] }));
+  };
+  // 指定した単語で1問作る（お気に入りから出題用。ポイント対象外にするため fromReview 扱い）
+  DG.questionFor = (en) => {
+    const all = DG.allWords();
+    const w = all.find(x => x.en === en);
+    if (!w) return null;
+    const wrong = [...new Set(DG.shuffle(all.filter(x => x.en !== w.en && x.ja !== w.ja)).map(x => x.ja))].slice(0, 3);
+    return { en: w.en, ja: w.ja, level: w.level, exEn: w.exEn, exJa: w.exJa, tip: w.tip, fromReview: true, choices: DG.shuffle([w.ja, ...wrong]) };
+  };
+
   // ---- ゲート画面 ----
   DG.start = () => {
     // 日が変わっていたら今日のポイント・問題数をリセット
@@ -202,8 +233,21 @@
     }
     let correct = 0, locked = false, answered = false, practice = false, passed = false;
     let hearted = false; // この問題の表示中に高評価（復習に登録）を付けたか
-    let q = DG.nextQuestion();
+    let favQueue = null; // お気に入りから出題中の単語キュー（null = 通常出題）
+    let exampleShown = true; // 例文ヒントの表示状態（再生ボタンで開閉）
+    DG.loadFavorites();
+    const pickQuestion = () => {
+      if (favQueue && favQueue.length) {
+        const en = favQueue.shift();
+        favQueue.push(en); // 合格まで回せるよう末尾に戻す
+        const fq = DG.questionFor(en);
+        if (fq) return fq;
+      }
+      return DG.nextQuestion();
+    };
+    let q = pickQuestion();
     let advanceTimer = null;
+    let waitTimer = null; // 不正解後の3秒待ち（連打対策）
     // 実測記録（dg-log）: 門が出た時刻から合格まで。設定変更でのやり直しでは記録を増やさない
     let recordOpen = false;
     function beginRecord(asPractice) {
@@ -226,15 +270,65 @@
       if (flame.getAttribute("src") !== want) flame.src = want;
     }
     function renderStudyBar() {
+      // 動画タイトル行＋情報行（レベル・正解数・ヒントの場所・今日の問数。全部実データ）
       const lv = DG.settings.level === "all" ? q.level : DG.settings.level;
-      $("#dg-sb-level").textContent = `Lv.${lv}`;
-      const tip = currentTip();
-      const tipBtn = $("#dg-sb-tip");
-      tipBtn.querySelector(".dg-tip-label").textContent = tip || "なし";
-      tipBtn.disabled = !tip;
+      $("#dg-yt-title").textContent = `${q.en} の意味は？ ${need()}問正解で広告スキップ！`;
       const n = DG.state.todayCount || 0;
-      $("#dg-sb-today-text").textContent = `今日 ${n}/${DG.DAILY_QUESTIONS}問`;
-      $("#dg-sb-track i").style.width = Math.min(n / DG.DAILY_QUESTIONS * 100, 100) + "%";
+      $("#dg-yt-meta").innerHTML =
+        `レベル${lv}・正解 <b>${correct} / ${need()}</b>・ヒントは再生ボタン　今日 <b>${n} / ${DG.DAILY_QUESTIONS}問</b>`;
+      $("#dg-bar i").style.width = (correct / need() * 100) + "%";
+    }
+    function renderFav() {
+      const on = DG.favorites.includes(q.en);
+      const b = $("#dg-fav-btn");
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.textContent = on ? "★ 登録済み" : "★ お気に入り";
+      $("#dg-fav-count").textContent = `お気に入り ${DG.favorites.length}語`;
+    }
+    function renderFavList() {
+      const box = $("#dg-fav-list");
+      box.innerHTML = "";
+      if (!DG.favorites.length) {
+        box.textContent = "まだないよ。「★ お気に入り」で追加できるよ。";
+        return;
+      }
+      const all = DG.allWords();
+      DG.favorites.forEach(en => {
+        const w = all.find(x => x.en === en);
+        const row = document.createElement("div");
+        row.className = "dg-fav-row";
+        const label = document.createElement("span");
+        label.textContent = w ? `${en} ＝ ${w.ja}` : en;
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "dg-fav-del"; del.textContent = "外す";
+        del.onclick = () => {
+          DG.favorites = DG.favorites.filter(x => x !== en);
+          DG.saveFavorites(); renderFav(); renderFavList();
+        };
+        row.appendChild(label); row.appendChild(del); box.appendChild(row);
+      });
+    }
+    // 不正解後は解説を読ませるため3秒間「次へ」を押せなくする（連打対策）
+    function waitNext(nx, onNext) {
+      if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
+      let left = 3;
+      nx.hidden = false; nx.disabled = true;
+      nx.textContent = `解説を読んでね（あと${left}秒）`;
+      waitTimer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(waitTimer); waitTimer = null;
+          nx.disabled = false; nx.textContent = "次へ";
+        } else {
+          nx.textContent = `解説を読んでね（あと${left}秒）`;
+        }
+      }, 1000);
+      nx.onclick = () => {
+        if (nx.disabled) return;
+        if (window.DGSound) window.DGSound.tap();
+        onNext();
+      };
     }
     // 長い単語（population など）が途中で改行されないよう、文字数で字を小さくする
     function fitWord(el, text) {
@@ -251,29 +345,52 @@
       const b = $("#dg-like");
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.textContent = on ? "👍 復習に登録済み" : "👍 復習";
     }
+    const THUMB_COLORS = ["#ffd23f", "#2ee66b", "#4fc3ff", "#ff8a5c"];
     function render() {
       answered = false;
       hearted = false;
+      if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
       renderLike();
+      renderFav();
       setGuard("question");
-      // プレイヤー（広告面）: 単語＋伏せ字例文ヒント
+      // プレイヤー（広告面）: 単語＋例文ヒント（答えは伏せ字。再生ボタンで開閉）
       $("#dg-word").hidden = false;
       fitWord($("#dg-word"), q.en);
       const hint = $("#dg-adhint");
-      hint.hidden = false;
-      hint.textContent = q.exEn ? DG.maskExample(q.exEn, q.en) : "";
+      hint.hidden = !exampleShown;
+      hint.innerHTML = "";
+      if (q.exEn) {
+        const enLine = document.createElement("span");
+        enLine.textContent = DG.maskExample(q.exEn, q.en);
+        hint.appendChild(enLine);
+      }
+      if (q.exJa) {
+        const jaLine = document.createElement("small");
+        let masked = q.exJa;
+        (q.ja || "").split("・").forEach(part => { if (part) masked = masked.split(part).join("＿＿＿"); });
+        jaLine.textContent = masked;
+        hint.appendChild(jaLine);
+      }
       $("#dg-explain").hidden = true;
-      // 進捗表示は「正解 ○/○」1つだけ
-      $("#dg-count").textContent = `正解 ${correct}/${need()}`;
-      $("#dg-bar i").style.width = (correct / need() * 100) + "%";
-      $("#dg-skipnote").textContent = `あと${need() - correct}問正解でスキップできます`;
+      $("#dg-play").hidden = false;
+      $("#dg-play-label").hidden = false;
+      $("#dg-play").textContent = exampleShown ? "⏸" : "▶";
+      $("#dg-play").setAttribute("aria-pressed", exampleShown ? "true" : "false");
       $("#dg-feedback").textContent = "";
-      $("#dg-next").hidden = true;
+      const nx = $("#dg-next"); nx.hidden = true; nx.disabled = false; nx.textContent = "次へ";
+      // 関連動画リスト風の選択肢（サムネイル風枠 A/B/C/D＋真ん中に大きな文字）
       const box = $("#dg-choices"); box.innerHTML = "";
-      q.choices.forEach(c => {
+      q.choices.forEach((c, i) => {
         const b = document.createElement("button");
-        b.className = "dg-choice"; b.textContent = c;
+        b.type = "button"; b.className = "dg-choice"; b.dataset.choice = c;
+        const thumb = document.createElement("span");
+        thumb.className = "dg-thumb"; thumb.style.background = THUMB_COLORS[i % 4];
+        thumb.textContent = "ABCD"[i] || "";
+        const ct = document.createElement("span");
+        ct.className = "dg-choice-text"; ct.textContent = c;
+        b.appendChild(thumb); b.appendChild(ct);
         b.onclick = () => answer(b, c);
         box.appendChild(b);
       });
@@ -289,6 +406,8 @@
       $("#dg-ex-mean").textContent = q.ja;
       $("#dg-ex-en").textContent = q.exEn || "";
       $("#dg-ex-ja").textContent = q.exJa || "";
+      $("#dg-play").hidden = true;
+      $("#dg-play-label").hidden = true;
       const tipBtn = $("#dg-ex-tip");
       tipBtn.querySelector(".dg-tip-label").textContent = q.tip || "";
       tipBtn.style.display = q.tip ? "" : "none";
@@ -321,20 +440,19 @@
         advanceTimer = setTimeout(() => {
           locked = false;
           if (correct >= need()) return ready();
-          q = DG.nextQuestion(); render();
+          q = pickQuestion(); render();
         }, 1500);
       } else {
         btn.classList.add("ng"); setGuard("wrong");
         if (window.DGSound) window.DGSound.wrong(); // 不正解の効果音
-        [...document.querySelectorAll(".dg-choice")].find(x => x.textContent === q.ja).classList.add("ok");
+        [...document.querySelectorAll(".dg-choice")].find(x => x.dataset.choice === q.ja).classList.add("ok");
         if (!DG.state.review.includes(q.en)) DG.state.review.push(q.en);
         renderLike();
         $("#dg-feedback").textContent = `不正解… 正解は「${q.ja}」`;
         showExplain();
         DG.store.save(); renderStats(); renderStudyBar();
-        // 不正解時のみ「次へ」ボタンで進む（解説を読む時間を確保する）
-        const nx = $("#dg-next"); nx.hidden = false;
-        nx.onclick = () => { if (window.DGSound) window.DGSound.tap(); locked = false; q = DG.nextQuestion(); render(); };
+        // 不正解時は解説を読ませて3秒待たせてから「次へ」を押せるようにする（連打対策）
+        waitNext($("#dg-next"), () => { locked = false; q = pickQuestion(); render(); });
       }
     }
     function ready() {
@@ -350,8 +468,13 @@
       const w = $("#dg-word"); w.hidden = false; fitWord(w, "合格！");
       const hint = $("#dg-adhint"); hint.hidden = false;
       hint.textContent = practice ? "練習モード合格！そのままYouTubeを開けます" : "ゲートが開きました";
-      $("#dg-count").textContent = `正解 ${correct}/${need()}`;
-      $("#dg-skipnote").textContent = "";
+      renderStudyBar();
+      $("#dg-play").hidden = true;
+      $("#dg-play-label").hidden = true;
+      $("#dg-feedback").textContent = "";
+      $("#dg-next").hidden = true;
+      // ショートカット未設定の人向けに、通常リンクでも開けるようにする
+      $("#dg-unset-link").hidden = false;
       const s = $("#dg-skip");
       s.hidden = false; s.textContent = "広告をスキップ ▶";
       s.onclick = () => {
@@ -363,7 +486,7 @@
           DG.store.save();
           renderStats();
         }
-        // 共通ショートカット「dg-pass」: 渡されたSNS名（youtube）の合格時刻を保存してからYouTubeを開く
+        // ショートカットB「dg-pass」: 合格時刻を保存してからYouTubeを開く
         location.href = "shortcuts://run-shortcut?name=dg-pass&input=text&text=youtube";
       };
       // 合格後の再挑戦はポイントなしの練習モード
@@ -375,12 +498,14 @@
       if (advanceTimer) { clearTimeout(advanceTimer); advanceTimer = null; }
       practice = !!asPractice; passed = false;
       correct = 0; locked = false;
+      if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
       $("#dg-skip").hidden = true;
       $("#dg-practice").hidden = true;
+      $("#dg-unset-link").hidden = true;
       // 練習モードの開始時と、合格後の設定変更時は新しい記録を始める。
       // 出題中の設定変更では記録を続け、未完了ログを量産しない
       if (asPractice || !recordOpen) beginRecord(!!asPractice);
-      q = DG.nextQuestion(); render();
+      q = pickQuestion(); render();
     };
     // TIP拡大ポップアップ（アイコンなし）。回答前は伏せ版、回答後は全文
     function openTip() {
@@ -405,8 +530,44 @@
       const b = $("#dg-like");
       b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
     };
-    $("#dg-sb-tip").onclick = openTip;
     $("#dg-ex-tip").onclick = openTip;
+    // 再生ボタン＝例文ヒントの開閉
+    $("#dg-play").onclick = () => {
+      if (window.DGSound) window.DGSound.tap();
+      exampleShown = !exampleShown;
+      $("#dg-adhint").hidden = !exampleShown;
+      $("#dg-play").textContent = exampleShown ? "⏸" : "▶";
+      $("#dg-play").setAttribute("aria-pressed", exampleShown ? "true" : "false");
+    };
+    // 登録ボタン＝お気に入り登録／解除（復習リストとは別）
+    $("#dg-fav-btn").onclick = () => {
+      if (window.DGSound) window.DGSound.tap();
+      if (DG.favorites.includes(q.en)) DG.favorites = DG.favorites.filter(x => x !== q.en);
+      else DG.favorites.push(q.en);
+      DG.saveFavorites(); renderFav(); renderFavList();
+    };
+    // お気に入り一覧の開閉と、お気に入りから出題
+    $("#dg-fav-list-btn").onclick = () => {
+      if (window.DGSound) window.DGSound.tap();
+      renderFavList();
+      $("#dg-fav-overlay").hidden = false;
+    };
+    $("#dg-fav-close").onclick = () => { if (window.DGSound) window.DGSound.tap(); $("#dg-fav-overlay").hidden = true; };
+    $("#dg-fav-overlay").addEventListener("click", (e) => {
+      if (e.target.id === "dg-fav-overlay") e.currentTarget.hidden = true;
+    });
+    $("#dg-fav-quiz").onclick = () => {
+      const usable = DG.favorites.filter(en => DG.allWords().some(x => x.en === en));
+      if (!usable.length) {
+        $("#dg-fav-list").textContent = "まだないよ。先に「★ お気に入り」で登録してね。";
+        return;
+      }
+      if (window.DGSound) window.DGSound.tap();
+      favQueue = DG.shuffle(usable);
+      $("#dg-fav-overlay").hidden = true;
+      DG.restart(false);
+      $("#dg-feedback").textContent = "お気に入りから出題中だよ！";
+    };
     $("#dg-tip-close").onclick = () => { if (window.DGSound) window.DGSound.tap(); $("#dg-tip-modal").hidden = true; };
     $("#dg-tip-modal").addEventListener("click", (e) => {
       if (e.target.id === "dg-tip-modal") e.currentTarget.hidden = true;
@@ -425,7 +586,7 @@
     needSel.value = String(DG.settings.need);
     levelSel.value = DG.settings.level;
     needSel.onchange = () => { DG.settings.need = Number(needSel.value); DG.saveSettings(); DG.restart(); };
-    levelSel.onchange = () => { DG.settings.level = levelSel.value === "all" ? "all" : Number(levelSel.value); DG.saveSettings(); DG.restart(); };
+    levelSel.onchange = () => { DG.settings.level = levelSel.value === "all" ? "all" : Number(levelSel.value); DG.settings.grade = ""; DG.saveSettings(); DG.restart(); };
     const themeSel = document.getElementById("dg-theme");
     if (themeSel) {
       themeSel.value = DG.settings.theme === "light" ? "light" : "dark";

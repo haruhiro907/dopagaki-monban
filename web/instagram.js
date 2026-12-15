@@ -3,7 +3,7 @@
 //   "dg"          … ポイント・連続日数・今日の正解数・日次記録（daily）・復習リスト
 //   "dg-settings" … 問題数・難易度レベル
 // 復習リストは英単語（単語そのもの）と混ざらないよう、数学は "math:<id>" で保存する。
-// 合格後の遷移は shortcuts://run-shortcut?name=dg-pass&input=text&text=instagram（共通ショートカット「dg-pass」にSNS名を渡す。クールダウンはアプリ別）。
+// 合格後の遷移は shortcuts://run-shortcut?name=dg-pass&input=text&text=instagram（2本構成。クールダウンはアプリ別）。
 // 問題データは data/math.csv（300問）を読む。読めなければ組み込みリストにフォールバック。
 // 保存・日付ルールは domain.js / storage.js を後から読み込んで上書きする（こちらが正。
 // 2026-12-13 に feature/backend を取り込み）。ゲートの実測時間は dg-log に記録する。
@@ -205,6 +205,29 @@
     const need = () => DG.settings.need;
 
     function setGuard(kind) { $("#dg-ig-guard").src = DG.GUARD[kind]; }
+    // 不正解・答えを見た後は解説を読ませるため3秒間「次へ」を押せなくする（連打対策）
+    let waitTimer = null;
+    function waitNext(nx, onNext) {
+      if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
+      let left = 3;
+      nx.hidden = false; nx.disabled = true;
+      nx.textContent = `解説を読んでね（あと${left}秒）`;
+      waitTimer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(waitTimer); waitTimer = null;
+          nx.disabled = false; nx.textContent = "次へ";
+        } else {
+          nx.textContent = `解説を読んでね（あと${left}秒）`;
+        }
+      }, 1000);
+      nx.onclick = () => {
+        if (nx.disabled) return;
+        if (window.DGSound) window.DGSound.tap();
+        onNext();
+      };
+    }
+
     function say(text) {
       const b = $("#dg-ig-bubble");
       b.textContent = text;
@@ -246,7 +269,8 @@
       $("#dg-ig-label").textContent = `数学　LEVEL ${q.level}　${q.unit}`;
       fitText($("#dg-ig-equation"), q.q, [[34, 26], [24, 34], [16, 44]]);
       $("#dg-ig-exp").hidden = true;
-      $("#dg-ig-next").hidden = true;
+      if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
+      const nx0 = $("#dg-ig-next"); nx0.hidden = true; nx0.disabled = false; nx0.textContent = "次へ";
       const box = $("#dg-ig-choices"); box.innerHTML = ""; box.hidden = false;
       q.choices.forEach(c => {
         const b = document.createElement("button");
@@ -305,9 +329,8 @@
         say(`ちがうぞ。正解は「${q.answer}」だ`);
         showExp();
         DG.store.save(); renderHeart();
-        // 不正解時のみ「次へ」ボタンで進む（解説を読む時間を確保する）
-        const nx = $("#dg-ig-next"); nx.hidden = false;
-        nx.onclick = () => { if (window.DGSound) window.DGSound.tap(); q = DG.nextQuestion(); render(); };
+        // 不正解時は解説を読ませて3秒待たせてから「次へ」を押せるようにする（連打対策）
+        waitNext($("#dg-ig-next"), () => { q = DG.nextQuestion(); render(); });
       }
     }
     function ready() {
@@ -332,9 +355,11 @@
           DG.state.lastDate = DG.today();
           DG.store.save();
         }
-        // 共通ショートカット「dg-pass」: 渡されたSNS名（instagram）の合格時刻を保存してからInstagramを開く（クールダウンはアプリ別）
+        // ショートカット「dg-pass」: 合格時刻を保存してからInstagramを開く（クールダウンはアプリ別）
         location.href = "shortcuts://run-shortcut?name=dg-pass&input=text&text=instagram";
       };
+      // ショートカット未設定の人向けに、通常リンクでも開けるようにする
+      $("#dg-ig-unset").hidden = false;
       // 合格後の再挑戦はポイントなしの練習モード
       const pr = $("#dg-ig-practice"); pr.hidden = false;
       pr.onclick = () => { if (window.DGSound) window.DGSound.tap(); DG.restart(true); };
@@ -346,6 +371,7 @@
       correct = 0;
       $("#dg-ig-pass").hidden = true;
       $("#dg-ig-practice").hidden = true;
+      $("#dg-ig-unset").hidden = true;
       if (asPractice || !gateRecord || gateRecord.completed) beginRecord(!!asPractice);
       q = DG.nextQuestion(); render();
     };
@@ -385,8 +411,7 @@
       say(`答えは「${q.answer}」だ。復習リストに入れておいたぞ`);
       showExp();
       DG.store.save(); renderHeart();
-      const nx = $("#dg-ig-next"); nx.hidden = false;
-      nx.onclick = () => { if (window.DGSound) window.DGSound.tap(); q = DG.nextQuestion(); render(); };
+      waitNext($("#dg-ig-next"), () => { q = DG.nextQuestion(); render(); });
     };
 
     beginRecord(false); // 門が表示された時刻から実測開始

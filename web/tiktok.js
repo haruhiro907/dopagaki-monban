@@ -10,7 +10,7 @@
 //   "dg-settings" … 問題数・難易度レベル
 // 復習リストは英単語（単語そのもの）・数学（"math:<id>"）と混ざらないよう、
 // 理科は "sci:<id>"、社会は "soc:<id>" で保存する。
-// 合格後の遷移は shortcuts://run-shortcut?name=dg-pass&input=text&text=tiktok（共通ショートカット「dg-pass」にSNS名を渡す。クールダウンはアプリ別）。
+// 合格後の遷移は shortcuts://run-shortcut?name=dg-pass&input=text&text=tiktok（2本構成。クールダウンはアプリ別）。
 // 問題データは data/science.csv（160問）と data/social.csv（160問）を読む。
 // 読めなければ組み込みリストにフォールバック。
 // 保存・日付ルールは domain.js / storage.js を後から読み込んで上書きする（こちらが正。
@@ -264,6 +264,29 @@
       $("#dg-tt-dot-2").classList.toggle("on", onQuiz);
     }
     feed.addEventListener("scroll", updateDots, { passive: true });
+    // 不正解・答えを見た後は解説を読ませるため3秒間「次へ」を押せなくする（連打対策）
+    let waitTimer = null;
+    function waitNext(nx, onNext) {
+      if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
+      let left = 3;
+      nx.hidden = false; nx.disabled = true;
+      nx.textContent = `解説を読んでね（あと${left}秒）`;
+      waitTimer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(waitTimer); waitTimer = null;
+          nx.disabled = false; nx.textContent = "次へ";
+        } else {
+          nx.textContent = `解説を読んでね（あと${left}秒）`;
+        }
+      }, 1000);
+      nx.onclick = () => {
+        if (nx.disabled) return;
+        if (window.DGSound) window.DGSound.tap();
+        onNext();
+      };
+    }
+
 
     function renderStatus() {
       $("#dg-tt-status").textContent = `正解 ${correct}/${need()}`;
@@ -313,7 +336,8 @@
       // 2画面目: 問題
       fitText($("#dg-tt-question"), q.q, [[60, 14], [40, 15]]);
       $("#dg-tt-exp").hidden = true;
-      $("#dg-tt-next").hidden = true;
+      if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
+      const nx0 = $("#dg-tt-next"); nx0.hidden = true; nx0.disabled = false; nx0.textContent = "次へ";
       const box = $("#dg-tt-choices"); box.innerHTML = ""; box.hidden = false;
       q.choices.forEach(c => {
         const b = document.createElement("button");
@@ -389,9 +413,8 @@
         say(`ちがうぞ。正解は「${q.answer}」だ`);
         showExp();
         DG.store.save(); renderHeart();
-        // 不正解時のみ「次へ」ボタンで進む（解説を読む時間を確保する）
-        const nx = $("#dg-tt-next"); nx.hidden = false;
-        nx.onclick = () => { if (window.DGSound) window.DGSound.tap(); advance(); };
+        // 不正解時は解説を読ませて3秒待たせてから「次へ」を押せるようにする（連打対策）
+        waitNext($("#dg-tt-next"), () => { advance(); });
       }
     }
     function ready() {
@@ -416,9 +439,11 @@
           DG.state.lastDate = DG.today();
           DG.store.save();
         }
-        // 共通ショートカット「dg-pass」: 渡されたSNS名（tiktok）の合格時刻を保存してからTikTokを開く（クールダウンはアプリ別）
+        // ショートカット「dg-pass」: 合格時刻を保存してからTikTokを開く（クールダウンはアプリ別）
         location.href = "shortcuts://run-shortcut?name=dg-pass&input=text&text=tiktok";
       };
+      // ショートカット未設定の人向けに、通常リンクでも開けるようにする
+      $("#dg-tt-unset").hidden = false;
       // 合格後の再挑戦はポイントなしの練習モード
       const pr = $("#dg-tt-practice"); pr.hidden = false;
       pr.onclick = () => { if (window.DGSound) window.DGSound.tap(); DG.restart(true); };
@@ -431,6 +456,7 @@
       correct = 0;
       $("#dg-tt-pass").hidden = true;
       $("#dg-tt-practice").hidden = true;
+      $("#dg-tt-unset").hidden = true;
       if (mode === "fav" && !DG.favorites().length) mode = "rec";
       if (asPractice || !gateRecord || gateRecord.completed) beginRecord(!!asPractice);
       q = DG.nextQuestion(mode); render();
@@ -497,8 +523,7 @@
       say(`答えは「${q.answer}」だ。お気に入りに入れておいたぞ`);
       showExp();
       DG.store.save(); renderHeart();
-      const nx = $("#dg-tt-next"); nx.hidden = false;
-      nx.onclick = () => { if (window.DGSound) window.DGSound.tap(); advance(); };
+      waitNext($("#dg-tt-next"), () => { advance(); });
     };
 
     beginRecord(false); // 覚える画面が表示された時刻から実測開始
