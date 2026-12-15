@@ -431,19 +431,24 @@
       say(practice ? "練習モード合格だ！" : "門が開いたぞ！");
       const p = $("#dg-tt-pass");
       p.hidden = false;
-      p.onclick = () => {
-        if (window.DGSound) window.DGSound.gateOpen(); // 門を開いてTikTokへ
-        if (DG.state.lastDate !== DG.today()) {
-          const y = DG.dayKey(new Date(Date.now() - 864e5));
-          DG.state.streak = DG.state.lastDate === y ? DG.state.streak + 1 : 1;
-          DG.state.lastDate = DG.today();
-          DG.store.save();
+      // 未設定の人も同じボタンで開ける。初回だけ開き方を聞いて覚える（pass-mode.js）
+      const passOpts = {
+        sns: "tiktok",
+        url: "https://www.tiktok.com/",
+        onOpen: () => {
+          if (window.DGSound) window.DGSound.gateOpen(); // 門を開いてTikTokへ
+          if (DG.state.lastDate !== DG.today()) {
+            const y = DG.dayKey(new Date(Date.now() - 864e5));
+            DG.state.streak = DG.state.lastDate === y ? DG.state.streak + 1 : 1;
+            DG.state.lastDate = DG.today();
+            DG.store.save();
+          }
         }
-        // ショートカット「dg-pass」: 合格時刻を保存してからTikTokを開く（クールダウンはアプリ別）
-        location.href = "shortcuts://run-shortcut?name=dg-pass&input=text&text=tiktok";
       };
-      // ショートカット未設定の人向けに、通常リンクでも開けるようにする
-      $("#dg-tt-unset").hidden = false;
+      p.onclick = () => window.DGPassMode.open(passOpts);
+      const mc = $("#dg-tt-mode-change");
+      mc.hidden = !window.DGPassMode.hasMode();
+      mc.onclick = () => window.DGPassMode.change(passOpts);
       // 合格後の再挑戦はポイントなしの練習モード
       const pr = $("#dg-tt-practice"); pr.hidden = false;
       pr.onclick = () => { if (window.DGSound) window.DGSound.tap(); DG.restart(true); };
@@ -456,7 +461,7 @@
       correct = 0;
       $("#dg-tt-pass").hidden = true;
       $("#dg-tt-practice").hidden = true;
-      $("#dg-tt-unset").hidden = true;
+      $("#dg-tt-mode-change").hidden = true;
       if (mode === "fav" && !DG.favorites().length) mode = "rec";
       if (asPractice || !gateRecord || gateRecord.completed) beginRecord(!!asPractice);
       q = DG.nextQuestion(mode); render();
