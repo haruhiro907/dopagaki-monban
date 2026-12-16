@@ -39,9 +39,9 @@ YouTube／Instagram／TikTokを開く前に、門番のクイズが出るよう�
 | 名前 | 役割 |
 |---|---|
 | `dg-pass` | 合格した時刻を記録して、SNSアプリを開く係 |
-| 門-YouTube | YouTubeを開いたときに、門を出すかどうか判定する係 |
-| 門-Instagram | Instagramを開いたときに、門を出すかどうか判定する係 |
-| 門-TikTok | TikTokを開いたときに、門を出すかどうか判定する係 |
+| dg-gate-yt（YouTubeの門） | YouTubeを開いたときに、門を出すかどうか判定する係 |
+| dg-gate-ig（Instagramの門） | Instagramを開いたときに、門を出すかどうか判定する係 |
+| dg-gate-tt（TikTokの門） | TikTokを開いたときに、門を出すかどうか判定する係 |
 
 門のページは、合格すると `dg-pass` を名前で呼び出します。ショートカットの名前は変えないでください。
 
@@ -55,9 +55,9 @@ YouTube／Instagram／TikTokを開く前に、門番のクイズが出るよう�
 下のリンクを順に開いて、「ショートカットを追加」を押してください。
 
 1. dg-pass：https://www.icloud.com/shortcuts/2ac490cc8f7e4b3181a52d23cf375bbf
-2. 門-YouTube：https://www.icloud.com/shortcuts/1a7721df59f6431c9f2bbcd9054623bf
-3. 門-Instagram：https://www.icloud.com/shortcuts/7768a4ea3f7d4457b1f085220793c007
-4. 門-TikTok：https://www.icloud.com/shortcuts/b0c44c5cb6164dc29477daee668e295a
+2. dg-gate-yt（YouTubeの門）：https://www.icloud.com/shortcuts/1a7721df59f6431c9f2bbcd9054623bf
+3. dg-gate-ig（Instagramの門）：https://www.icloud.com/shortcuts/7768a4ea3f7d4457b1f085220793c007
+4. dg-gate-tt（TikTokの門）：https://www.icloud.com/shortcuts/b0c44c5cb6164dc29477daee668e295a
 
 - すでに同じ名前のショートカットがある場合は「置き換える」を選んでください。「追加」だと `dg-pass 1` のように番号が付き、門のページから呼び出せなくなります
 - 以前の手作りショートカット（`dg-gate` など）や古いオートメーションが残っている場合は、削除してから読み込んでください
@@ -66,10 +66,12 @@ YouTube／Instagram／TikTokを開く前に、門番のクイズが出るよう�
 
 オートメーション（「アプリを開いたとき」の設定）は、リンクで配ることができません。各自の iPhone で、SNSの数だけ（最大3つ）次を繰り返します。1つ30秒ほどです。まずYouTubeだけでも大丈夫です。
 
-1. ショートカットアプリ → 「オートメーション」タブ → 右上の「＋」→ 「App」
-2. 対象のアプリ（YouTube / Instagram / TikTok のどれか）を選び、**「開いている」だけ** にチェック
-3. **「すぐに実行」** を選び、「実行時に通知」を **オフ** にして「次へ」（確認ありにすると毎回確認が出てしまう）
-4. 「ショートカットを実行」で、そのSNSの門を選ぶ（YouTubeなら門-YouTube、Instagramなら門-Instagram、TikTokなら門-TikTok）
+1. ショートカットアプリ → 「オートメーション」タブ → 「新規オートメーション」（すでにある場合は右上の「＋」）
+2. スクロールして「アプリ」を選択し、対象のアプリ（YouTube / Instagram / TikTok のどれか）を選ぶ
+3. **「開いている」だけ** にチェックし、**「すぐに実行」** を選ぶ。「実行時に通知」は **オフ** にして、右上の「次へ」（確認ありにすると毎回確認が出てしまう）
+4. 「マイショートカット」の中から、そのSNSの門を選ぶ（YouTubeなら dg-gate-yt、Instagramなら dg-gate-ig、TikTokなら dg-gate-tt）
+
+画面はiOSのバージョンで少し違う場合があります。
 
 ## 手順3：動作確認（その場で一周する）
 
