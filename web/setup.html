@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ドパガキ門番 — iPhoneセットアップ</title>
+<meta name="description" content="ドパガキ門番のiPhoneセットアップ手順。ショートカットをリンクから読み込んで、オートメーションを作ります。約5分。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0d0d14">
+<link rel="icon" type="image/png" href="assets/monban-icon.png">
+<link rel="apple-touch-icon" href="assets/monban-icon.png">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #0d0d14; color: #fff;
+    font-family: "DotGothic16", "Hiragino Sans", "Yu Gothic", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    line-height: 1.75;
+  }
+  .wrap {
+    max-width: 560px; margin: 0 auto;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px))
+             calc(32px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+  }
+  header { text-align: center; margin-bottom: 14px; }
+  header img.logo { width: min(300px, 82%); height: auto; }
+  header img.guard {
+    width: 128px; height: auto; display: block; margin: 6px auto 2px;
+    image-rendering: pixelated;
+  }
+  h1 { font-size: 22px; margin: 6px 0 4px; color: #ffcc00; }
+  .lead { font-size: 15px; color: #e8e8f2; margin: 0; }
+  .badge {
+    display: inline-block; background: #ffcc00; color: #000; font-size: 13px;
+    padding: 2px 10px; border: 2px solid #000; box-shadow: 2px 2px 0 #000; margin-top: 8px;
+  }
+  section {
+    background: #1d1d2b; border: 3px solid #000; border-radius: 6px;
+    box-shadow: 6px 6px 0 rgba(0,0,0,.55);
+    padding: 16px 16px 12px; margin: 16px 0;
+  }
+  h2 { font-size: 18px; margin: 0 0 10px; color: #ffcc00; }
+  h2 .num {
+    display: inline-block; background: #c62828; color: #fff;
+    padding: 0 9px; margin-right: 8px; border: 2px solid #000; box-shadow: 2px 2px 0 #000;
+  }
+  p { margin: 0 0 10px; font-size: 15px; }
+  ol, ul { margin: 0 0 10px; padding-left: 1.4em; font-size: 15px; }
+  li { margin-bottom: 6px; }
+  .warn {
+    background: #3a2b00; border: 3px solid #ffcc00; border-radius: 6px;
+    box-shadow: 6px 6px 0 rgba(0,0,0,.55);
+    padding: 14px 16px; margin: 16px 0; font-size: 15px;
+  }
+  .warn strong { color: #ffcc00; }
+  .btn {
+    display: flex; align-items: center; gap: 10px;
+    background: #ffcc00; color: #000; text-decoration: none;
+    border: 3px solid #000; border-radius: 6px; box-shadow: 4px 4px 0 #000;
+    padding: 13px 14px; margin: 0 0 12px; font-size: 17px; min-height: 56px;
+  }
+  .btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 #000; }
+  .btn .step {
+    flex: none; background: #000; color: #ffcc00; font-size: 14px;
+    padding: 1px 8px;
+  }
+  .btn small { display: block; font-size: 12.5px; color: #4a3d00; line-height: 1.4; }
+  .btn.green { background: #2e9e4f; color: #fff; }
+  .btn.green small { color: #dff5e5; }
+  .btn.green .step { color: #7dffab; }
+  .note { font-size: 13.5px; color: #b9b9cc; }
+  .note strong { color: #fff; }
+  code {
+    background: #0d0d14; color: #7dffab; padding: 0 5px;
+    border: 1px solid #000; font-family: inherit; font-size: .95em;
+  }
+  .flow { font-size: 15px; }
+  .flow li::marker { color: #ffcc00; }
+  a.inline { color: #ffcc00; }
+  footer { text-align: center; font-size: 13px; color: #8888a0; margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="assets/title-logo.png" alt="ドパガキ門番">
+    <img class="guard" src="assets/monban-normal.png" alt="門番">
+    <h1>iPhoneセットアップ</h1>
+    <p class="lead">YouTube／Instagram／TikTokを開く前に、<br>門番のクイズが出るようにする設定だよ。</p>
+    <span class="badge">約5分・まずYouTubeだけでもOK</span>
+  </header>
+
+  <div class="warn">
+    <strong>はじめに：このページはSafariで開いてね。</strong><br>
+    LINEなどのアプリ内ブラウザだと、ショートカットアプリにうまく移れないことがあるよ。右下のコンパスのアイコンなどから「Safariで開く」を選んでね。
+  </div>
+
+  <section>
+    <h2>仕組み</h2>
+    <ol class="flow">
+      <li>SNSアプリを開く</li>
+      <li>オートメーションが門のページを開く</li>
+      <li>3問正解すると、合格した時刻が記録されてSNSアプリが開く</li>
+      <li>合格から30分以内は、SNSを開いても門は出ない</li>
+      <li>30分を過ぎても使用中に止まることはなく、次にアプリを開いたときに門が出る</li>
+    </ol>
+    <p class="note">SNSを開いた瞬間、門が出る前にSNSの画面や音が一瞬出ることがあるよ（オートメーションの起動が少し遅れるため）。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span>ショートカット4つを読み込む</h2>
+    <p>下のボタンを順に開いて、「ショートカットを追加」を押してね。手で作る必要はないよ。</p>
+
+    <a class="btn" href="https://www.icloud.com/shortcuts/2ac490cc8f7e4b3181a52d23cf375bbf">
+      <span class="step">1</span>
+      <span>dg-pass を追加<small>合格した時刻を記録して、SNSアプリを開く係</small></span>
+    </a>
+    <a class="btn" href="https://www.icloud.com/shortcuts/1a7721df59f6431c9f2bbcd9054623bf">
+      <span class="step">2</span>
+      <span>門-YouTube を追加<small>YouTubeを開いたときに門を出す係</small></span>
+    </a>
+    <a class="btn" href="https://www.icloud.com/shortcuts/7768a4ea3f7d4457b1f085220793c007">
+      <span class="step">3</span>
+      <span>門-Instagram を追加<small>Instagramを開いたときに門を出す係</small></span>
+    </a>
+    <a class="btn" href="https://www.icloud.com/shortcuts/b0c44c5cb6164dc29477daee668e295a">
+      <span class="step">4</span>
+      <span>門-TikTok を追加<small>TikTokを開いたときに門を出す係</small></span>
+    </a>
+
+    <ul class="note">
+      <li>すでに同じ名前のショートカットがある場合は<strong>「置き換える」</strong>を選んでね。「追加」だと <code>dg-pass 1</code> のように番号が付いて、門のページから呼び出せなくなるよ。</li>
+      <li>以前の手作りショートカット（<code>dg-gate</code> など）や古いオートメーションが残っていたら、削除してから読み込んでね。</li>
+      <li>ショートカットの名前は変えないでね。門のページは名前で呼び出すよ。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span>オートメーションを作る</h2>
+    <p>オートメーションはリンクで配れないので、SNSごとに1つ作ってね（最大3つ、1つ30秒ほど）。<strong>まずYouTubeだけでも大丈夫。</strong></p>
+    <ol>
+      <li>ショートカットアプリ →「オートメーション」タブ → 右上の「＋」→「App」</li>
+      <li>対象のアプリ（YouTube / Instagram / TikTok）を選び、<strong>「開いている」だけ</strong>にチェック</li>
+      <li><strong>「すぐに実行」</strong>を選び、「実行時に通知」を<strong>オフ</strong>にして「次へ」</li>
+      <li>「ショートカットを実行」で、そのSNSの門を選ぶ（YouTubeなら門-YouTube）</li>
+    </ol>
+    <p class="note">「すぐに実行」にしないと、毎回確認が出てしまうよ。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>動作確認</h2>
+    <ol>
+      <li>SNSアプリを一度閉じて、開き直す</li>
+      <li>門のページが出ることを確認</li>
+      <li>3問正解して、合格画面のボタンをタップ。開き方を聞かれたら<strong>「設定済み」</strong>を選ぶ</li>
+      <li>初回は「アクセスを許可しますか？」と出ることがあるので<strong>「常に許可」</strong>を押す</li>
+      <li>SNSアプリが開くことを確認</li>
+      <li>もう一度SNSを開き直して、門が出ない（合格から30分以内）ことを確認</li>
+    </ol>
+    <p>うまく追加できない・門が出ないときは、そのまま教えてね。それも大事な検証結果だよ。</p>
+    <a class="btn green" href="/home">
+      <span class="step">▶</span>
+      <span>ホーム画面を開く<small>ポイントと勉強時間の記録が見えるよ</small></span>
+    </a>
+    <p class="note">ホーム画面に追加したい場合は、<strong>Safari</strong>でホーム画面を開いて、共有ボタン →「ホーム画面に追加」。Chromeから追加すると全画面にならないので注意してね。</p>
+  </section>
+
+  <section>
+    <h2>止めたいとき・つまずいたら</h2>
+    <ul>
+      <li><strong>止めたいとき：</strong>ショートカットアプリ →「オートメーション」→ 対象をオフにするだけ。</li>
+      <li><strong>リンクが開けない：</strong>LINEなどのアプリ内ブラウザで開いている。Safariで開き直してね。</li>
+      <li><strong>名前の番号が付いている</strong>（<code>dg-pass 1</code> など）：番号付きを消すか、上のボタンから「置き換える」で読み込み直してね。</li>
+      <li><strong>毎回許可を聞かれる：</strong>次に出たときに「常に許可」を選んでね。</li>
+      <li><strong>合格直後に門がまた出る：</strong>古い手作りショートカットや古いオートメーションが残っていないか確認してね。</li>
+      <li>記録はiPhoneの中だけに保存され、見た動画のURLやタイトルは記録していないよ。</li>
+    </ul>
+  </section>
+
+  <footer>ドパガキ門番 — SNSを開く前に、3問。</footer>
+</div>
+</body>
+</html>
