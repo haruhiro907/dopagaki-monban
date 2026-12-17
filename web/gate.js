@@ -445,8 +445,13 @@
       tipBtn.querySelector(".dg-tip-label").textContent = q.tip || "";
       tipBtn.style.display = q.tip ? "" : "none";
     }
+    // 回答したら選択肢を全部無効化する（遷移中の二重押し・合格後の再押し防止）
+    function disableChoices() {
+      document.querySelectorAll(".dg-choice").forEach(x => { x.disabled = true; });
+    }
     function answer(btn, c) {
-      if (locked) return; locked = true; answered = true;
+      if (locked || passed) return; locked = true; answered = true;
+      disableChoices();
       DG.recordStat(q.en, c === q.ja ? "correct" : "wrong"); // 問題ごとの記録（dg-stats）
       if (c === q.ja) {
         btn.classList.add("ok", "pop"); correct++;
@@ -471,8 +476,9 @@
         DG.store.save(); renderStats(); renderStudyBar();
         // 正解時はボタンなしで自動で次へ（最終問題なら合格へ）
         advanceTimer = setTimeout(() => {
-          locked = false;
+          // 合格時はロックを解かない（解くと合格画面で選択肢が再度押せてしまう）
           if (correct >= need()) return ready();
+          locked = false;
           q = pickQuestion(); render();
         }, 1500);
       } else {
@@ -490,6 +496,8 @@
     }
     function ready() {
       passed = true;
+      locked = true; // 合格後は選択肢を押せないままにする（練習モード開始で解除）
+      disableChoices();
       if (window.DGSound) window.DGSound.pass(); // 合格の効果音
       DG.finishGate(); // 実測時間を dg-log に記録（1回5分で打ち切り）
       recordOpen = false;
