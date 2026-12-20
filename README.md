@@ -188,8 +188,10 @@ docs/
 
 技育CAMPハッカソン Vol.7 決勝で、サポーターズ賞をいただきました。
 
-- [発表スライド](docs/presentation-slides.pdf)
+- [発表スライド](https://speakerdeck.com/haruhiro907/monban-happyou-suraido-wakaba)
 - [表彰状](docs/supporterz-award.pdf)
+
+[![サポーターズ賞の表彰状](docs/supporterz-award.jpg)](docs/supporterz-award.pdf)
 
 ## 開発状況
 
